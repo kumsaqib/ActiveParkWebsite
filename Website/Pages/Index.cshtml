@@ -1,7 +1,9 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Complete Parking Management";
+    ViewData["Title"] = "Airport Parking Management Software";
+    ViewData["Description"] = "ActivePark helps airport parking operators manage tickets, valet and self parking, shuttle pick ups, key hooks, cash desk workflows, reporting, package checkout, and support.";
+    var basic = Model.Packages.FirstOrDefault(item => item.Id == "basic");
     var selfPark = Model.Packages.FirstOrDefault(item => item.Id == "self-park");
     var valetPark = Model.Packages.FirstOrDefault(item => item.Id == "valet-park");
     var enterprise = Model.Packages.FirstOrDefault(item => item.Id == "enterprise");
@@ -9,8 +11,8 @@
 
 <section id="home" class="hero-section text-center">
     <div class="container py-5">
-        <h1 class="display-4 fw-bold mb-4">Streamline Your Airport Parking Operations</h1>
-        <p class="lead mb-5">The complete management system for tickets, shuttles, valet tracking, and cash desk workflows in one centralized dashboard.</p>
+        <h1 class="display-4 fw-bold mb-4">Airport Parking Management Software for Modern Parking Operators</h1>
+        <p class="lead mb-5">ActivePark centralizes ticket management, valet and self parking workflows, shuttle pick ups, key hooks, cash desk records, software package checkout, and operational reporting in one web-based system for parking operators.</p>
         <a href="#features" class="btn btn-accent btn-lg me-sm-3 mb-3 mb-sm-0">Explore Features</a>
         <a href="#pricing" class="btn btn-outline-light btn-lg">View Packages</a>
     </div>
@@ -19,8 +21,8 @@
 <section id="features" class="py-5 bg-light">
     <div class="container py-4">
         <div class="text-center mb-5">
-            <h2 class="fw-bold">Powerful Features</h2>
-            <p class="text-muted">Everything you need to manage your parking lot efficiently.</p>
+            <h2 class="fw-bold">Parking Management Features Built for Daily Operations</h2>
+            <p class="text-muted">Everything airport parking teams need to manage lot activity, customer tickets, valet movement, shuttle requests, software billing records, and reports efficiently.</p>
         </div>
         <div class="row g-4">
             <div class="col-md-4">
@@ -69,30 +71,126 @@
     </div>
 </section>
 
+<section class="seo-band py-5">
+    <div class="container py-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <span class="section-kicker">Operational control</span>
+                <h2 class="fw-bold mb-3">Run Self Park, Valet Park, Shuttle, and Cash Desk Workflows From One Dashboard</h2>
+            </div>
+            <div class="col-lg-7">
+                <div class="operations-grid">
+                    <div class="operation-item">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>Ticket Lifecycle</h3>
+                        <p>Create, monitor, update, refund, and close parking tickets with cleaner operational visibility.</p>
+                    </div>
+                    <div class="operation-item">
+                        <i class="fas fa-route"></i>
+                        <h3>Shuttle Pick Ups</h3>
+                        <p>Coordinate airport pick ups and shuttle requests so customers spend less time waiting.</p>
+                    </div>
+                    <div class="operation-item">
+                        <i class="fas fa-vault"></i>
+                        <h3>Cash Desk Records</h3>
+                        <p>Track software package payments, desk activity, refunds, revenue, and daily cash reporting.</p>
+                    </div>
+                    <div class="operation-item">
+                        <i class="fas fa-chart-pie"></i>
+                        <h3>Owner Reports</h3>
+                        <p>Review cash, billing, ticket, valet, revenue, and lot performance reports in one place.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <span class="section-kicker">Why ActivePark</span>
+                <h2 class="fw-bold mb-3">A Professional Parking Software Platform for Growing Lots</h2>
+            </div>
+            <div class="col-lg-8">
+                <div class="benefit-list">
+                    <div class="benefit-row">
+                        <strong>Improve staff coordination</strong>
+                        <span>Keep self parking, valet parking, ticket status, vehicle movement, key hooks, and shuttle activity visible to the team.</span>
+                    </div>
+                    <div class="benefit-row">
+                        <strong>Reduce missed handoffs</strong>
+                        <span>Give front desk, valet drivers, airport shuttle staff, and managers a shared source of truth.</span>
+                    </div>
+                    <div class="benefit-row">
+                        <strong>Make reporting easier</strong>
+                        <span>Use operational records to prepare revenue, cash desk, billing, and parking lot reports.</span>
+                    </div>
+                    <div class="benefit-row">
+                        <strong>Support package checkout</strong>
+                        <span>Let parking operators select software packages and complete secure subscription checkout through PayPal.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section id="pricing" class="py-5">
     <div class="container py-4">
         <div class="text-center mb-5">
-            <h2 class="fw-bold">Packages</h2>
-            <p class="text-muted">Choose the plan that fits your lot size and operational needs.</p>
+            <h2 class="fw-bold">Airport Parking Software Packages</h2>
+            <p class="text-muted">Choose the ActivePark plan that fits your lot size, valet workflow, self parking needs, cash desk process, and reporting requirements.</p>
         </div>
-        <div class="row g-4 justify-content-center">
-            @if (selfPark is not null)
+        <div class="row g-4 justify-content-center pricing-grid">
+            @if (basic is not null)
             {
-                <div class="col-md-4">
-                    <div class="card pricing-card h-100 text-center">
+                <div class="col-md-6 col-xl-3">
+                    <div class="card pricing-card h-100">
                         <div class="pricing-header">
-                            <h3>@selfPark.Name</h3>
-                            <h2 class="my-3">$@selfPark.Price<small class="fs-6">/mo</small></h2>
+                            <span class="pricing-kicker">Basic</span>
+                            <h3>@basic.Name</h3>
+                            <div class="price-line"><span>$@basic.Price</span><small>/mo</small></div>
                         </div>
                         <div class="card-body p-4 d-flex flex-column">
-                            <ul class="list-unstyled text-start mb-4">
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Self Parking</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Basic Tickets</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Cash Desk</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Shuttle & Pick Up</li>
-                                <li class="text-muted mb-2"><i class="fas fa-times me-2"></i> Valet Tracking</li>
+                            <p class="package-copy">@basic.Description</p>
+                            <ul class="package-list list-unstyled mb-4">
+                                <li><i class="fas fa-check"></i> Basic Tickets</li>
+                                <li><i class="fas fa-check"></i> Basic Reports</li>
+                                <li><i class="fas fa-check"></i> Email Support</li>
+                                <li class="muted"><i class="fas fa-minus"></i> Cash Desk</li>
+                                <li class="muted"><i class="fas fa-minus"></i> Shuttle & Pick Up</li>
                             </ul>
-                            <a asp-page="/Checkout" asp-route-packageId="@selfPark.Id" class="btn btn-outline-primary w-100 mt-auto">Pay with PayPal</a>
+                            <a asp-page="/Checkout" asp-route-packageId="@basic.Id" class="btn btn-package-outline mt-auto">
+                                Choose Basic
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (selfPark is not null)
+            {
+                <div class="col-md-6 col-xl-3">
+                    <div class="card pricing-card h-100">
+                        <div class="pricing-header">
+                            <span class="pricing-kicker">Starter</span>
+                            <h3>@selfPark.Name</h3>
+                            <div class="price-line"><span>$@selfPark.Price</span><small>/mo</small></div>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <p class="package-copy">@selfPark.Description</p>
+                            <ul class="package-list list-unstyled mb-4">
+                                <li><i class="fas fa-check"></i> Self Parking</li>
+                                <li><i class="fas fa-check"></i> Basic Tickets</li>
+                                <li><i class="fas fa-check"></i> Cash Desk</li>
+                                <li><i class="fas fa-check"></i> Shuttle & Pick Up</li>
+                                <li class="muted"><i class="fas fa-minus"></i> Valet Tracking</li>
+                            </ul>
+                            <a asp-page="/Checkout" asp-route-packageId="@selfPark.Id" class="btn btn-package-outline mt-auto">
+                                Choose Self Park
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -100,21 +198,26 @@
 
             @if (valetPark is not null)
             {
-                <div class="col-md-4">
-                    <div class="card pricing-card featured h-100 text-center">
+                <div class="col-md-6 col-xl-3">
+                    <div class="card pricing-card featured h-100">
+                        <span class="popular-badge">Most Popular</span>
                         <div class="pricing-header">
+                            <span class="pricing-kicker">Operations</span>
                             <h3>@valetPark.Name</h3>
-                            <h2 class="my-3">$@valetPark.Price<small class="fs-6">/mo</small></h2>
+                            <div class="price-line"><span>$@valetPark.Price</span><small>/mo</small></div>
                         </div>
                         <div class="card-body p-4 d-flex flex-column">
-                            <ul class="list-unstyled text-start mb-4">
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Everything in Self Park</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Valet Workflow</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Shuttle & Pick Up</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Key Hooks</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Standard Reporting</li>
+                            <p class="package-copy">@valetPark.Description</p>
+                            <ul class="package-list list-unstyled mb-4">
+                                <li><i class="fas fa-check"></i> Everything in Self Park</li>
+                                <li><i class="fas fa-check"></i> Valet Workflow</li>
+                                <li><i class="fas fa-check"></i> Shuttle & Pick Up</li>
+                                <li><i class="fas fa-check"></i> Key Hooks</li>
+                                <li><i class="fas fa-check"></i> Standard Reporting</li>
                             </ul>
-                            <a asp-page="/Checkout" asp-route-packageId="@valetPark.Id" class="btn btn-brand w-100 mt-auto">Choose Valet Park</a>
+                            <a asp-page="/Checkout" asp-route-packageId="@valetPark.Id" class="btn btn-package-primary mt-auto">
+                                Choose Valet Park
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -122,25 +225,54 @@
 
             @if (enterprise is not null)
             {
-                <div class="col-md-4">
-                    <div class="card pricing-card h-100 text-center">
+                <div class="col-md-6 col-xl-3">
+                    <div class="card pricing-card h-100">
                         <div class="pricing-header">
+                            <span class="pricing-kicker">Scale</span>
                             <h3>@enterprise.Name</h3>
-                            <h2 class="my-3">Custom</h2>
+                            <div class="price-line"><span>Custom</span></div>
                         </div>
                         <div class="card-body p-4 d-flex flex-column">
-                            <ul class="list-unstyled text-start mb-4">
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Unlimited Locations</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Complex Settings</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Custom Dispatching</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> API Access</li>
-                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> 24/7 Support</li>
+                            <p class="package-copy">@enterprise.Description</p>
+                            <ul class="package-list list-unstyled mb-4">
+                                <li><i class="fas fa-check"></i> Unlimited Locations</li>
+                                <li><i class="fas fa-check"></i> Complex Settings</li>
+                                <li><i class="fas fa-check"></i> Custom Dispatching</li>
+                                <li><i class="fas fa-check"></i> API Access</li>
+                                <li><i class="fas fa-check"></i> 24/7 Support</li>
                             </ul>
-                            <a href="#support" class="btn btn-outline-primary w-100 mt-auto">Contact Sales</a>
+                            <a href="#support" class="btn btn-package-outline mt-auto">
+                                <i class="fas fa-headset"></i>
+                                Contact Sales
+                            </a>
                         </div>
                     </div>
                 </div>
             }
+        </div>
+    </div>
+</section>
+
+<section class="faq-section py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="section-kicker">Questions</span>
+            <h2 class="fw-bold">Airport Parking Management Software FAQ</h2>
+            <p class="text-muted">Common questions about ActivePark features, payments, support, and daily parking operations.</p>
+        </div>
+        <div class="faq-list">
+            <details>
+                <summary>What is ActivePark used for?</summary>
+                <p>ActivePark is used to manage airport parking operations, including vehicle tickets, customer pick ups, staff handoffs, valet and self parking workflows, key hooks, cash desk records, refunds, package checkout, and management reports.</p>
+            </details>
+            <details>
+                <summary>Does ActivePark support valet and self parking lots?</summary>
+                <p>Yes. ActivePark includes workflows for self parking lots and valet parking teams, with package options that scale from basic ticketing to valet workflow, shuttle coordination, key hooks, and reporting.</p>
+            </details>
+            <details>
+                <summary>How does support work?</summary>
+                <p>Customers can submit the support form with their name, email address, and message. The support team receives the request by email, and the customer receives an automatic confirmation email.</p>
+            </details>
         </div>
     </div>
 </section>
@@ -189,4 +321,36 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@@type": "Question",
+                "name": "What is ActivePark used for?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "ActivePark is used to manage airport parking operations, including vehicle tickets, customer pick ups, staff handoffs, valet and self parking workflows, key hooks, cash desk records, refunds, package checkout, and management reports."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "Does ActivePark support valet and self parking lots?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Yes. ActivePark includes workflows for self parking lots and valet parking teams, with package options that scale from basic ticketing to valet workflow, shuttle coordination, key hooks, and reporting."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "How does support work?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Customers can submit the support form with their name, email address, and message. The support team receives the request by email, and the customer receives an automatic confirmation email."
+                }
+            }
+        ]
+    }
+    </script>
 }

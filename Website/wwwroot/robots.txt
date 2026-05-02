@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /Checkout
+Disallow: /Error
+
+Sitemap: https://theactivepark.com/sitemap.xml

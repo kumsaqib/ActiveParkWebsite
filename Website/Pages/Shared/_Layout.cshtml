@@ -1,37 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @{
+        var pageTitle = ViewData["Title"]?.ToString();
+        var metaTitle = string.IsNullOrWhiteSpace(pageTitle) ? "ActivePark" : $"{pageTitle} - ActivePark";
+        var metaDescription = ViewData["Description"]?.ToString() ?? "ActivePark is airport parking management software for tickets, valet and self parking, shuttle pick ups, cash desk workflows, reporting, and support.";
+        var canonicalUrl = ViewData["CanonicalUrl"]?.ToString() ?? $"https://theactivepark.com{Context.Request.Path}";
+        var robots = ViewData["Robots"]?.ToString() ?? "index, follow";
+        var ogImage = "https://theactivepark.com/favicon.svg";
+    }
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ActivePark</title>
+    <title>@metaTitle</title>
+    <meta name="description" content="@metaDescription" />
+    <meta name="robots" content="@robots" />
+    <link rel="canonical" href="@canonicalUrl" />
+    <meta property="og:site_name" content="ActivePark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@metaTitle" />
+    <meta property="og:description" content="@metaDescription" />
+    <meta property="og:url" content="@canonicalUrl" />
+    <meta property="og:image" content="@ogImage" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="@metaTitle" />
+    <meta name="twitter:description" content="@metaDescription" />
+    <meta name="theme-color" content="#224259" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=activepark-2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ActiveParkWebsite.styles.css" asp-append-version="true" />
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "SoftwareApplication",
+        "name": "ActivePark",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://theactivepark.com/",
+        "description": "Airport parking management software for ticketing, valet operations, shuttle pick ups, cash desk workflows, reporting, and support.",
+        "offers": {
+            "@@type": "Offer",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
+        },
+        "publisher": {
+            "@@type": "Organization",
+            "name": "ActivePark",
+            "url": "https://theactivepark.com/"
+        }
+    }
+    </script>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-page="/Index"><i class="fas fa-th me-2"></i>ActivePark</a>
+                <a class="navbar-brand fw-bold" asp-page="/Index" aria-label="ActivePark home"><i class="fas fa-th me-2"></i>ActivePark</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-auto align-items-lg-center">
-                        <li class="nav-item"><a class="nav-link" asp-page="/Index" fragment="home">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Index" fragment="features">Features</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Index" fragment="pricing">Pricing</a></li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Policies</a>
-                            <ul class="dropdown-menu shadow-sm">
-                                <li><a class="dropdown-item" asp-page="/Terms">Terms & Conditions</a></li>
-                                <li><a class="dropdown-item" asp-page="/Privacy">Privacy Policy</a></li>
-                                <li><a class="dropdown-item" asp-page="/Refund">Refund Policy</a></li>
-                            </ul>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Index" asp-fragment="pricing">Pricing</a></li>
+
+                        <li class="nav-item"><a class="nav-link" asp-page="/Index" asp-fragment="features">Features</a></li>
                         <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                            <a class="btn btn-outline-light px-4 rounded-pill" asp-page="/Index" fragment="support">Support</a>
+                            <a class="btn btn-outline-light px-4 rounded-pill" asp-page="/Index" asp-fragment="support">Support</a>
                         </li>
                     </ul>
                 </div>
@@ -46,7 +84,7 @@
     <footer class="text-center">
         <div class="container">
             <h4 class="mb-3">ActivePark</h4>
-            <p>Your trusted partner for airport parking system management.</p>
+            <p>Airport parking management software for tickets, valet workflows, shuttle pick ups, cash desk operations, and reporting.</p>
             <div class="d-flex justify-content-center gap-3 my-4 footer-links flex-wrap">
                 <a class="text-white text-decoration-none" asp-page="/Terms">Terms & Conditions</a>
                 <span class="text-white">|</span>

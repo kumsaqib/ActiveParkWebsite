@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using ActiveParkWebsite.Models;
 using ActiveParkWebsite.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,10 @@ using Microsoft.Extensions.Options;
 
 namespace ActiveParkWebsite.Pages;
 
-public class IndexModel(IOptions<List<ParkingPackage>> packageOptions, IEmailSender emailSender) : PageModel
+public class IndexModel(
+    IOptions<List<ParkingPackage>> packageOptions,
+    IEmailSender emailSender,
+    ILogger<IndexModel> logger) : PageModel
 {
     public IReadOnlyList<ParkingPackage> Packages { get; private set; } = packageOptions.Value;
 
@@ -30,7 +34,17 @@ public class IndexModel(IOptions<List<ParkingPackage>> packageOptions, IEmailSen
             return Page();
         }
 
-        await emailSender.SendSupportRequestAsync(SupportRequest, cancellationToken);
+        try
+        {
+            await emailSender.SendSupportRequestAsync(SupportRequest, cancellationToken);
+        }
+        catch (Exception ex) when (ex is SmtpException or InvalidOperationException)
+        {
+            logger.LogError(ex, "Support request email failed for {Email}", SupportRequest.Email);
+            SupportMessage = "We could not send your support request right now. Please try again shortly.";
+            return Page();
+        }
+
         SupportMessage = "Your support request has been submitted.";
         return RedirectToPage("/Index", null, null, "support");
     }

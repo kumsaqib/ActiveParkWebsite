@@ -1,26 +1,43 @@
-@page
+@page "/refund"
 @model RefundModel
 @{
     ViewData["Title"] = "Refund Policy";
+    ViewData["Description"] = "Learn how ActivePark handles software package payment refund requests, eligibility, partial refunds, non-refundable cases, and support review.";
 }
 
 <section class="page-hero">
     <div class="container">
         <h1 class="fw-bold">Return & Refund Policy</h1>
-        <p class="text-muted mb-0">Refund handling for parking package payments and operational service requests.</p>
+        <p class="text-muted mb-0">Refund rules for ActivePark software package checkout and subscription payments.</p>
     </div>
 </section>
 
 <section class="py-5">
     <div class="container">
         <div class="policy-panel bg-white p-4 p-md-5">
-            <ul class="text-secondary mb-0">
-                <li><strong>Full Refund:</strong> Eligible parking payments may be refunded when cancellation is requested at least 24 hours before the booked service window.</li>
-                <li><strong>Partial Refund:</strong> Same-day cancellations or partially used services may qualify for a partial refund after review.</li>
-                <li><strong>No Refund:</strong> Completed services, no-shows, and chargebacks outside the agreed terms may be declined.</li>
-                <li><strong>Processing Time:</strong> Approved refunds are returned through the original payment method when supported by the payment provider.</li>
-                <li><strong>Support Review:</strong> Refund questions should be submitted through the support form with ticket, order, or reservation details.</li>
-            </ul>
+            <h2>1. Software Package Payments</h2>
+            <p>Payments for Self Park Lot and Valet Park Lot packages are tied to the selected monthly software package. Enterprise pricing is custom and should be handled through sales or support before payment.</p>
+
+            <h2>2. Full Refund Eligibility</h2>
+            <p>A full refund may be available when a cancellation or correction request is made before the software package is activated, before setup work begins, or within an approved notice period confirmed by ActivePark support.</p>
+
+            <h2>3. Partial Refunds</h2>
+            <p>Partial refunds may be considered when the software package has already been activated, configuration work has started, or the customer used a portion of the subscription period. The final amount depends on usage, setup effort, and payment provider fees.</p>
+
+            <h2>4. Non-Refundable Cases</h2>
+            <p>Refunds may be declined for completed subscription periods, completed setup work, chargeback abuse, incorrect information submitted by the operator, or requests outside the agreed support window.</p>
+
+            <h2>5. Processing Method</h2>
+            <p>Approved refunds are processed through the original payment method when supported by PayPal or the payment provider. Processing times can vary based on PayPal, card issuer, bank, and account status.</p>
+
+            <h2>6. Required Details</h2>
+            <p>Refund requests should include the package name, payment date, order or transaction reference, customer email, reason for refund, and any related ticket or support reference. Missing details may delay review.</p>
+
+            <h2>7. Operational Disputes</h2>
+            <p>ActivePark provides software for parking operators and does not sell physical parking spaces, valet handling, shuttle transportation, or on-site parking services. Disputes related to vehicle handling, key custody, parking lot capacity, or on-site staff decisions remain the responsibility of the parking operator. ActivePark software records can assist review but do not replace local operating policies.</p>
+
+            <h2>8. How To Request A Refund</h2>
+            <p>Use the support form on the ActivePark website and describe the issue clearly. The support team will review the request and respond with the next step.</p>
         </div>
     </div>
 </section>
