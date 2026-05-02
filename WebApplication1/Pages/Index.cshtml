@@ -1,0 +1,192 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Complete Parking Management";
+    var selfPark = Model.Packages.FirstOrDefault(item => item.Id == "self-park");
+    var valetPark = Model.Packages.FirstOrDefault(item => item.Id == "valet-park");
+    var enterprise = Model.Packages.FirstOrDefault(item => item.Id == "enterprise");
+}
+
+<section id="home" class="hero-section text-center">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-4">Streamline Your Airport Parking Operations</h1>
+        <p class="lead mb-5">The complete management system for tickets, shuttles, valet tracking, and cash desk workflows in one centralized dashboard.</p>
+        <a href="#features" class="btn btn-accent btn-lg me-sm-3 mb-3 mb-sm-0">Explore Features</a>
+        <a href="#pricing" class="btn btn-outline-light btn-lg">View Packages</a>
+    </div>
+</section>
+
+<section id="features" class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Powerful Features</h2>
+            <p class="text-muted">Everything you need to manage your parking lot efficiently.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card text-center p-4">
+                    <i class="fas fa-ticket-alt feature-icon"></i>
+                    <h4>Ticket Management</h4>
+                    <p class="text-muted">Create open tickets, process refunds, and oversee the complete lifecycle of customer parking tickets.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card text-center p-4">
+                    <i class="fas fa-car-side feature-icon"></i>
+                    <h4>Valet & Self Parking</h4>
+                    <p class="text-muted">Track vehicle locations, coordinate driver dispatch, and streamline customer check-outs for valet and self-park lots.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card text-center p-4">
+                    <i class="fas fa-shuttle-van feature-icon"></i>
+                    <h4>Shuttle & Pick Up</h4>
+                    <p class="text-muted">Manage automated shuttle requests and customer pick-ups in real time to reduce wait times.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card text-center p-4">
+                    <i class="fas fa-key feature-icon"></i>
+                    <h4>Key Hooks & Cash Desk</h4>
+                    <p class="text-muted">Organize physical keys securely and handle on-site payments through the integrated cash desk.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card text-center p-4">
+                    <i class="fas fa-chart-line feature-icon"></i>
+                    <h4>Comprehensive Reports</h4>
+                    <p class="text-muted">Generate cash, revenue, and billing reports to keep every location accountable.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card text-center p-4">
+                    <i class="fas fa-parking feature-icon"></i>
+                    <h4>Lot Management</h4>
+                    <p class="text-muted">Configure capacity rules, lot settings, and pricing algorithms to maximize space yield.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="pricing" class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Packages</h2>
+            <p class="text-muted">Choose the plan that fits your lot size and operational needs.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @if (selfPark is not null)
+            {
+                <div class="col-md-4">
+                    <div class="card pricing-card h-100 text-center">
+                        <div class="pricing-header">
+                            <h3>@selfPark.Name</h3>
+                            <h2 class="my-3">$@selfPark.Price<small class="fs-6">/mo</small></h2>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Self Parking</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Basic Tickets</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Cash Desk</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Shuttle & Pick Up</li>
+                                <li class="text-muted mb-2"><i class="fas fa-times me-2"></i> Valet Tracking</li>
+                            </ul>
+                            <a asp-page="/Checkout" asp-route-packageId="@selfPark.Id" class="btn btn-outline-primary w-100 mt-auto">Pay with PayPal</a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (valetPark is not null)
+            {
+                <div class="col-md-4">
+                    <div class="card pricing-card featured h-100 text-center">
+                        <div class="pricing-header">
+                            <h3>@valetPark.Name</h3>
+                            <h2 class="my-3">$@valetPark.Price<small class="fs-6">/mo</small></h2>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Everything in Self Park</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Valet Workflow</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Shuttle & Pick Up</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Key Hooks</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Standard Reporting</li>
+                            </ul>
+                            <a asp-page="/Checkout" asp-route-packageId="@valetPark.Id" class="btn btn-brand w-100 mt-auto">Choose Valet Park</a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (enterprise is not null)
+            {
+                <div class="col-md-4">
+                    <div class="card pricing-card h-100 text-center">
+                        <div class="pricing-header">
+                            <h3>@enterprise.Name</h3>
+                            <h2 class="my-3">Custom</h2>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Unlimited Locations</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Complex Settings</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Custom Dispatching</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> API Access</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> 24/7 Support</li>
+                            </ul>
+                            <a href="#support" class="btn btn-outline-primary w-100 mt-auto">Contact Sales</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section id="support" class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold">Support & Help Desk</h2>
+                    <p class="text-muted">Fill out the form below and our team will get back to you shortly.</p>
+                </div>
+                <div class="card support-card bg-white p-4 p-md-5">
+                    @if (!string.IsNullOrWhiteSpace(Model.SupportMessage))
+                    {
+                        <div class="alert alert-info" role="alert">@Model.SupportMessage</div>
+                    }
+                    <form method="post" asp-page-handler="Support">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="SupportRequest.FullName" class="form-label fw-bold">Full Name</label>
+                                <input asp-for="SupportRequest.FullName" class="form-control form-control-lg bg-light" placeholder="Enter name" />
+                                <span asp-validation-for="SupportRequest.FullName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="SupportRequest.Email" class="form-label fw-bold">Email Address</label>
+                                <input asp-for="SupportRequest.Email" class="form-control form-control-lg bg-light" placeholder="Email" />
+                                <span asp-validation-for="SupportRequest.Email" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 mb-4">
+                                <label asp-for="SupportRequest.Notes" class="form-label fw-bold">Notes / Description</label>
+                                <textarea asp-for="SupportRequest.Notes" class="form-control form-control-lg bg-light" rows="4" placeholder="Description"></textarea>
+                                <span asp-validation-for="SupportRequest.Notes" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-brand btn-lg w-100 fw-bold rounded-pill">Submit Request</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
