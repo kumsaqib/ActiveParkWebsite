@@ -11,7 +11,7 @@ ActiveParkWebsite is an ASP.NET Core Razor Pages web application for ActivePark 
 
 ## Configuration
 
-Update `WebApplication1/appsettings.json` or environment-specific configuration before running in production:
+Update `Website/appsettings.json` or environment-specific configuration before running in production:
 
 - `SupportEmail` for SMTP host, sender, recipient, username, and password
 - `PayPal` for sandbox client id, client secret, base URL, and currency

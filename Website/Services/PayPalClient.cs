@@ -12,10 +12,26 @@ public sealed class PayPalClient(HttpClient httpClient, IOptions<PayPalOptions> 
 {
     private readonly PayPalOptions _options = options.Value;
 
+    public async Task<string> GenerateClientTokenAsync(CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/identity/generate-token");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(cancellationToken));
+
+        using var response = await httpClient.SendAsync(request, cancellationToken);
+        var content = await response.Content.ReadAsStringAsync(cancellationToken);
+        EnsurePayPalSuccess(response, content);
+
+        using var document = JsonDocument.Parse(content);
+        return document.RootElement.GetProperty("client_token").GetString()
+               ?? throw new InvalidOperationException("PayPal did not return a client token.");
+    }
+
     public async Task<JsonElement> CreateOrderAsync(ParkingPackage package, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/v2/checkout/orders");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(cancellationToken));
+        request.Headers.Add("PayPal-Request-Id", $"activepark-{package.Id}-{Guid.NewGuid():N}");
+        request.Headers.Add("Prefer", "return=representation");
         request.Content = JsonContent.Create(new
         {
             intent = "CAPTURE",
@@ -37,7 +53,7 @@ public sealed class PayPalClient(HttpClient httpClient, IOptions<PayPalOptions> 
 
         using var response = await httpClient.SendAsync(request, cancellationToken);
         var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        response.EnsureSuccessStatusCode();
+        EnsurePayPalSuccess(response, content);
         return JsonDocument.Parse(content).RootElement.Clone();
     }
 
@@ -45,10 +61,13 @@ public sealed class PayPalClient(HttpClient httpClient, IOptions<PayPalOptions> 
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/v2/checkout/orders/{Uri.EscapeDataString(orderId)}/capture");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(cancellationToken));
+        request.Headers.Add("PayPal-Request-Id", $"activepark-capture-{orderId}-{Guid.NewGuid():N}");
+        request.Headers.Add("Prefer", "return=representation");
+        request.Content = JsonContent.Create(new { });
 
         using var response = await httpClient.SendAsync(request, cancellationToken);
         var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        response.EnsureSuccessStatusCode();
+        EnsurePayPalSuccess(response, content);
         return JsonDocument.Parse(content).RootElement.Clone();
     }
 
@@ -71,10 +90,41 @@ public sealed class PayPalClient(HttpClient httpClient, IOptions<PayPalOptions> 
 
         using var response = await httpClient.SendAsync(request, cancellationToken);
         var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        response.EnsureSuccessStatusCode();
+        EnsurePayPalSuccess(response, content);
 
         using var document = JsonDocument.Parse(content);
         return document.RootElement.GetProperty("access_token").GetString()
                ?? throw new InvalidOperationException("PayPal did not return an access token.");
+    }
+
+    private static void EnsurePayPalSuccess(HttpResponseMessage response, string content)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var message = "PayPal request failed.";
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                message = messageElement.GetString() ?? message;
+            }
+            else if (document.RootElement.TryGetProperty("error_description", out var errorElement))
+            {
+                message = errorElement.GetString() ?? message;
+            }
+        }
+        catch (JsonException)
+        {
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                message = content;
+            }
+        }
+
+        throw new HttpRequestException($"{message} Status: {(int)response.StatusCode} {response.ReasonPhrase}");
     }
 }

@@ -1,26 +1,46 @@
-@page
+@page "/privacy"
 @model PrivacyModel
 @{
     ViewData["Title"] = "Privacy Policy";
+    ViewData["Description"] = "Read the ActivePark privacy policy for parking operations, support messages, payment handling, reports, data sharing, security, and retention.";
 }
 
 <section class="page-hero">
     <div class="container">
         <h1 class="fw-bold">Privacy Policy</h1>
-        <p class="text-muted mb-0">How ActivePark handles operational data for parking management workflows.</p>
+        <p class="text-muted mb-0">How ActivePark handles parking, support, payment, and operational data.</p>
     </div>
 </section>
 
 <section class="py-5">
     <div class="container">
         <div class="policy-panel bg-white p-4 p-md-5">
-            <ul class="text-secondary mb-0">
-                <li><strong>Data Collected:</strong> We collect only the operational information needed to manage tickets, vehicles, payments, shuttles, and support requests.</li>
-                <li><strong>Data Usage:</strong> Information is used to operate the parking workflow, provide reports, respond to support requests, and improve service reliability.</li>
-                <li><strong>Payment Data:</strong> PayPal checkout is processed through PayPal sandbox or live PayPal services. ActivePark does not store card numbers.</li>
-                <li><strong>Access Control:</strong> User access should be limited to staff members who need the data for assigned parking operations.</li>
-                <li><strong>Retention:</strong> Records may be retained for accounting, dispute handling, reporting, and legal compliance requirements.</li>
-            </ul>
+            <h2>1. Information We Collect</h2>
+            <p>ActivePark may collect operational data required to run parking workflows. This can include ticket details, vehicle information, valet status, shuttle and pick-up requests, key hook references, lot configuration, cash desk entries, package selections, support messages, and user contact details.</p>
+
+            <h2>2. How Information Is Used</h2>
+            <p>We use information to manage parking tickets, coordinate valet and shuttle operations, maintain lot records, generate reports, process support requests, and improve software reliability. Data is used only for business and operational purposes related to the ActivePark system.</p>
+
+            <h2>3. Payment Information</h2>
+            <p>Software package payments are processed by PayPal through configured sandbox or live credentials. Card fields are hosted by PayPal, and ActivePark does not receive or store full card numbers, CVV codes, or card authentication data.</p>
+
+            <h2>4. Reports and Analytics</h2>
+            <p>Revenue, billing, cash desk, ticket, valet, and lot reports are created from system records. These reports may include operational and financial summaries needed by parking lot owners or managers.</p>
+
+            <h2>5. Data Sharing</h2>
+            <p>We do not sell operational data. Information may be shared with service providers when necessary to host the website, process payments, send support emails, troubleshoot software issues, or comply with legal requirements.</p>
+
+            <h2>6. Security</h2>
+            <p>ActivePark uses application controls, configuration-based credentials, hosted payment fields, and standard web security practices to reduce risk. Operators should also protect user accounts, limit staff permissions, and keep configuration secrets private.</p>
+
+            <h2>7. Data Retention</h2>
+            <p>Operational records may be retained for reporting, accounting, dispute handling, customer support, and business continuity. Retention periods can depend on the parking operator's internal policy and applicable requirements.</p>
+
+            <h2>8. Support Requests and Authentication</h2>
+            <p>When a support form is submitted, the name, email address, and message are used to respond to the request and investigate the issue. Support messages should not include passwords, card numbers, or unnecessary sensitive information.</p>
+
+            <h2>9. Contact</h2>
+            <p>For privacy questions, data requests, or app verification inquiries, <a href="#" data-support-mail>contact ActivePark support</a>.</p>
         </div>
     </div>
 </section>
