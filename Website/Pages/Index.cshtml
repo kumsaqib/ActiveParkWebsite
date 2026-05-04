@@ -7,6 +7,7 @@
     var selfPark = Model.Packages.FirstOrDefault(item => item.Id == "self-park");
     var valetPark = Model.Packages.FirstOrDefault(item => item.Id == "valet-park");
     var enterprise = Model.Packages.FirstOrDefault(item => item.Id == "enterprise");
+    var mini = Model.Packages.FirstOrDefault(item => item.Id == "mini");
 }
 
 <section id="home" class="hero-section text-center">
@@ -244,6 +245,31 @@
                             <a href="#support" class="btn btn-package-outline mt-auto">
                                 <i class="fas fa-headset"></i>
                                 Contact Sales
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (mini is not null)
+            {
+                <div class="col-md-6 col-xl-3">
+                    <div class="card pricing-card h-100">
+                        <div class="pricing-header">
+                            <span class="pricing-kicker">Mini</span>
+                            <h3>@mini.Name</h3>
+                            <div class="price-line"><span>$@mini.Price</span><small>/mo</small></div>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <p class="package-copy">@mini.Description</p>
+                            <ul class="package-list list-unstyled mb-4">
+                                <li><i class="fas fa-check"></i> MINI Subscription</li>
+                                <li><i class="fas fa-check"></i> Monthly Subscription</li>
+                                <li><i class="fas fa-check"></i> Invoice Email Check</li>
+                                <li><i class="fas fa-check"></i> Live Card Checkout</li>
+                            </ul>
+                            <a asp-page="/Checkout" asp-route-packageId="@mini.Id" class="btn btn-package-outline mt-auto">
+                                Choose MINI
                             </a>
                         </div>
                     </div>

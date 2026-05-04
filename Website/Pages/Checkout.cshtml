@@ -2,14 +2,14 @@
 @model CheckoutModel
 @{
     ViewData["Title"] = "Checkout";
-    ViewData["Description"] = "Complete a secure ActivePark software package checkout.";
+    ViewData["Description"] = "Start a secure ActivePark software package subscription.";
     ViewData["Robots"] = "noindex, nofollow";
 }
 
 <section class="page-hero">
     <div class="container">
         <h1 class="fw-bold mb-2">Checkout</h1>
-        <p class="text-muted mb-0">Complete your ActivePark software package purchase through a secure checkout.</p>
+        <p class="text-muted mb-0">Start your ActivePark software subscription with direct card billing.</p>
     </div>
 </section>
 
@@ -26,9 +26,9 @@
                     <div class="checkout-summary-body">
                         <p class="text-muted">@Model.SelectedPackage?.Description</p>
                         <ul class="package-list list-unstyled mb-4">
-                            <li><i class="fas fa-check"></i> Secure advanced card fields</li>
-                            <li><i class="fas fa-check"></i> Monthly software package billing amount</li>
-                            <li><i class="fas fa-check"></i> Support team follow-up after payment</li>
+                            <li><i class="fas fa-check"></i> Automatic monthly subscription billing</li>
+                            <li><i class="fas fa-check"></i> Card details submitted to PayPal for recurring billing</li>
+                            <li><i class="fas fa-check"></i> Invoice sent after PayPal confirms billing payment</li>
                         </ul>
                         <a asp-page="/Index" asp-fragment="pricing" class="btn btn-package-outline w-100">Change Package</a>
                     </div>
@@ -39,7 +39,8 @@
                     <div class="payment-panel-title">
                         <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
                         <div>
-                            <h2>Secure Payment Details</h2>
+                            <span>Recurring Billing</span>
+                            <h2>Secure Card Subscription</h2>
                         </div>
                     </div>
 
@@ -47,15 +48,15 @@
                     {
                         <div class="paypal-placeholder">
                             <i class="fas fa-lock"></i>
-                            <strong>Advanced card checkout needs PayPal sandbox setup</strong>
-                            <p>@(Model.PayPalSetupError ?? "Add sandbox client id and secret in appsettings.json, then reload this page.")</p>
+                            <strong>Subscription setup needs PayPal configuration</strong>
+                            <p>@(Model.PayPalSetupError ?? "Add PayPal client id, secret, and package subscription plan id in appsettings.json, then reload this page.")</p>
                         </div>
                     }
                     else
                     {
-                        <form id="advanced-card-form" class="advanced-card-form">
+                        <form id="subscription-form" class="advanced-card-form">
                             <div class="billing-divider">
-                                <span>Invoice Details</span>
+                                <span>Customer Details</span>
                             </div>
 
                             <div class="card-field-grid">
@@ -64,29 +65,31 @@
                                     <input id="customer-full-name" class="checkout-input" autocomplete="name" placeholder="Full name" required />
                                 </div>
                                 <div class="field-row">
-                                    <label for="customer-email">Invoice Email</label>
+                                    <label for="customer-email">Email</label>
                                     <input id="customer-email" class="checkout-input" type="email" autocomplete="email" placeholder="email@example.com" required />
                                 </div>
                             </div>
 
-                            <div class="field-row">
-                                <label for="card-name-field-container">Cardholder Name</label>
-                                <div id="card-name-field-container" class="paypal-card-field"></div>
+                            <div class="billing-divider">
+                                <span>Card Details</span>
                             </div>
 
                             <div class="field-row">
-                                <label for="card-number-field-container">Card Number</label>
-                                <div id="card-number-field-container" class="paypal-card-field"></div>
+                                <label for="card-holder-name">Cardholder Name</label>
+                                <input id="card-holder-name" class="checkout-input" autocomplete="cc-name" placeholder="Name on card" required />
                             </div>
-
+                            <div class="field-row">
+                                <label for="card-number">Card Number</label>
+                                <input id="card-number" class="checkout-input" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111" required />
+                            </div>
                             <div class="card-field-grid">
                                 <div class="field-row">
-                                    <label for="card-expiry-field-container">Expiry</label>
-                                    <div id="card-expiry-field-container" class="paypal-card-field"></div>
+                                    <label for="card-expiry">Expiry</label>
+                                    <input id="card-expiry" class="checkout-input" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YYYY" maxlength="7" pattern="(0[1-9]|1[0-2])/[0-9]{4}" title="Enter expiry as MM/YYYY, for example 03/2027" required />
                                 </div>
                                 <div class="field-row">
-                                    <label for="card-cvv-field-container">CVV</label>
-                                    <div id="card-cvv-field-container" class="paypal-card-field"></div>
+                                    <label for="card-cvv">CVV</label>
+                                    <input id="card-cvv" class="checkout-input" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" pattern="[0-9]{3,4}" title="Enter the 3 or 4 digit CVV" required />
                                 </div>
                             </div>
 
@@ -95,26 +98,26 @@
                             </div>
 
                             <div class="field-row">
-                                <label for="card-billing-address-line-1">Address Line 1</label>
-                                <input id="card-billing-address-line-1" class="checkout-input" autocomplete="billing address-line1" placeholder="123 Main Street" />
+                                <label for="billing-address-line-1">Address Line 1</label>
+                                <input id="billing-address-line-1" class="checkout-input" autocomplete="billing address-line1" placeholder="123 Main Street" required />
                             </div>
                             <div class="billing-three-grid">
                                 <div class="field-row">
-                                    <label for="card-billing-city">City</label>
-                                    <input id="card-billing-city" class="checkout-input" autocomplete="billing address-level2" placeholder="City" />
+                                    <label for="billing-city">City</label>
+                                    <input id="billing-city" class="checkout-input" autocomplete="billing address-level2" placeholder="City" required />
                                 </div>
                                 <div class="field-row">
-                                    <label for="card-billing-state">State</label>
-                                    <input id="card-billing-state" class="checkout-input" autocomplete="billing address-level1" placeholder="State" />
+                                    <label for="billing-state">State</label>
+                                    <input id="billing-state" class="checkout-input" autocomplete="billing address-level1" placeholder="State" required />
                                 </div>
                                 <div class="field-row">
-                                    <label for="card-billing-postal-code">Postal Code</label>
-                                    <input id="card-billing-postal-code" class="checkout-input" autocomplete="billing postal-code" placeholder="Postal code" />
+                                    <label for="billing-postal-code">Postal Code</label>
+                                    <input id="billing-postal-code" class="checkout-input" autocomplete="billing postal-code" placeholder="Postal code" required />
                                 </div>
                             </div>
 
-                            <button id="card-field-submit-button" type="submit" class="btn btn-package-primary advanced-pay-button">
-                                <span class="pay-button-label">Pay Now</span>
+                            <button id="subscription-submit-button" type="submit" class="btn btn-package-primary advanced-pay-button">
+                                <span class="pay-button-label">Start Monthly Subscription</span>
                                 <span class="pay-button-spinner" aria-hidden="true"></span>
                             </button>
                         </form>
@@ -124,9 +127,10 @@
                                 <span class="payment-progress-fill"></span>
                             </div>
                             <div class="payment-progress-steps">
-                                <span data-step="submit">Secure details</span>
-                                <span data-step="create">Create order</span>
-                                <span data-step="capture">Capture payment</span>
+                                <span data-step="details">Validate details</span>
+                                <span data-step="vault">Secure card</span>
+                                <span data-step="subscribe">Create subscription</span>
+                                <span data-step="redirect">Approval</span>
                                 <span data-step="done">Done</span>
                             </div>
                         </div>
@@ -134,8 +138,8 @@
                         <div id="payment-processing-overlay" class="payment-processing-overlay" aria-hidden="true">
                             <div class="processing-panel">
                                 <div class="processing-ring"></div>
-                                <strong id="processing-title">Securing payment</strong>
-                                <span id="processing-copy">Please keep this screen open while PayPal processes your payment.</span>
+                                <strong id="processing-title">Securing card</strong>
+                                <span id="processing-copy">Please keep this screen open while PayPal processes the card subscription.</span>
                             </div>
                         </div>
                     }
@@ -149,11 +153,11 @@
 @section Scripts {
     @if (Model.IsPayPalConfigured && Model.SelectedPackage is not null)
     {
-        <script src="https://www.paypal.com/sdk/js?client-id=@Model.PayPalClientId&currency=@Model.Currency&intent=capture&components=card-fields" data-client-token="@Model.PayPalClientToken"></script>
         <script>
-            const packageId = "@Model.SelectedPackage.Id";
+            const packageId = @Json.Serialize(Model.SelectedPackage.Id);
             const message = document.getElementById("checkout-message");
-            const submitButton = document.getElementById("card-field-submit-button");
+            const form = document.getElementById("subscription-form");
+            const submitButton = document.getElementById("subscription-submit-button");
             const payButtonLabel = submitButton.querySelector(".pay-button-label");
             const progress = document.getElementById("payment-progress");
             const progressFill = progress.querySelector(".payment-progress-fill");
@@ -163,38 +167,22 @@
             const processingCopy = document.getElementById("processing-copy");
             const customerNameInput = document.getElementById("customer-full-name");
             const customerEmailInput = document.getElementById("customer-email");
+            const cardHolderNameInput = document.getElementById("card-holder-name");
+            const cardNumberInput = document.getElementById("card-number");
+            const cardExpiryInput = document.getElementById("card-expiry");
+            const cardCvvInput = document.getElementById("card-cvv");
+            const billingAddressInput = document.getElementById("billing-address-line-1");
+            const billingCityInput = document.getElementById("billing-city");
+            const billingStateInput = document.getElementById("billing-state");
+            const billingPostalCodeInput = document.getElementById("billing-postal-code");
 
             const progressMap = {
-                idle: { width: "0%", active: "", title: "", copy: "", button: "Pay Now", overlay: false },
-                submit: {
-                    width: "26%",
-                    active: "submit",
-                    title: "Securing card details",
-                    copy: "Your card details are being submitted through PayPal secure fields.",
-                    button: "Processing..."
-                },
-                create: {
-                    width: "52%",
-                    active: "create",
-                    title: "Creating order",
-                    copy: "We are preparing your ActivePark software package order.",
-                    button: "Creating order..."
-                },
-                capture: {
-                    width: "78%",
-                    active: "capture",
-                    title: "Capturing payment",
-                    copy: "PayPal is confirming the payment. This usually takes a few seconds.",
-                    button: "Capturing..."
-                },
-                done: {
-                    width: "100%",
-                    active: "done",
-                    title: "Payment complete",
-                    copy: "Your package payment has been captured successfully.",
-                    button: "Payment Complete",
-                    overlay: false
-                }
+                idle: { width: "0%", active: "", title: "", copy: "", button: "Start Monthly Subscription" },
+                details: { width: "20%", active: "details", title: "Validating details", copy: "We are checking the customer and billing details.", button: "Checking..." },
+                vault: { width: "46%", active: "vault", title: "Checking card", copy: "PayPal is validating the card details.", button: "Checking..." },
+                subscribe: { width: "70%", active: "subscribe", title: "Creating subscription", copy: "PayPal is creating the monthly card subscription.", button: "Creating..." },
+                redirect: { width: "88%", active: "redirect", title: "Opening approval", copy: "PayPal needs an additional approval step for this card.", button: "Opening..." },
+                done: { width: "100%", active: "done", title: "Subscription created", copy: "The subscription is active or waiting for confirmed billing.", button: "Subscription Created" }
             };
 
             function showMessage(type, text) {
@@ -202,43 +190,14 @@
                 message.textContent = text;
             }
 
-            function getFriendlyPaymentError(error) {
-                const rawMessage = typeof error === "string" ? error : error?.message || "";
-                const normalized = rawMessage.toLowerCase();
-
-                if (normalized.includes("validation_error") || normalized.includes("unprocessable_entity") || normalized.includes("card/number")) {
-                    return {
-                        title: "Payment details could not be verified",
-                        text: "PayPal could not verify the card information. Please check the card number, expiry date, CVV, and billing address, then try again.",
-                        detail: "PayPal validation failed while confirming the card payment source."
-                    };
-                }
-
-                if (normalized.includes("instrument_declined") || normalized.includes("declined")) {
-                    return {
-                        title: "Payment was declined",
-                        text: "The card issuer or PayPal declined this payment. Please try another card or contact the card provider.",
-                        detail: "Payment instrument declined."
-                    };
-                }
-
-                if (normalized.includes("network") || normalized.includes("failed to fetch") || normalized.includes("timeout")) {
-                    return {
-                        title: "Connection interrupted",
-                        text: "We could not reach PayPal securely. Please check your connection and try again.",
-                        detail: "Network or timeout error while contacting PayPal."
-                    };
-                }
-
-                return {
-                    title: "Payment could not be completed",
-                    text: "Something prevented PayPal from completing this payment. Please review the details and try again.",
-                    detail: rawMessage ? rawMessage.slice(0, 220) : "Unknown payment error."
-                };
+            function getErrorMessage(error) {
+                return typeof error === "string"
+                    ? error
+                    : error?.message || error?.err || error?.name || "Unable to create PayPal subscription.";
             }
 
-            function showPaymentError(error) {
-                const friendlyError = getFriendlyPaymentError(error);
+            function showSubscriptionError(error) {
+                const rawMessage = getErrorMessage(error);
                 message.className = "checkout-message error payment-error-card";
                 message.replaceChildren();
 
@@ -250,39 +209,96 @@
                 content.className = "payment-error-content";
 
                 const title = document.createElement("strong");
-                title.textContent = friendlyError.title;
+                title.textContent = "Subscription could not be started";
 
                 const text = document.createElement("p");
-                text.textContent = friendlyError.text;
-
-                const actions = document.createElement("div");
-                actions.className = "payment-error-actions";
-
-                const retry = document.createElement("button");
-                retry.type = "button";
-                retry.className = "payment-error-action";
-                retry.textContent = "Try again";
-                retry.addEventListener("click", () => {
-                    showMessage("info", "Please review your payment details and submit again.");
-                    submitButton.disabled = false;
-                    submitButton.focus();
-                });
-
-                const support = document.createElement("a");
-                support.className = "payment-error-action secondary";
-                support.href = "/#support";
-                support.textContent = "Contact support";
-
-                actions.append(retry, support);
+                text.textContent = "PayPal could not create the subscription. Please check the details and try again.";
 
                 const detail = document.createElement("small");
-                detail.textContent = friendlyError.detail;
+                detail.textContent = rawMessage.slice(0, 220);
 
-                content.append(title, text, actions, detail);
+                content.append(title, text, detail);
                 message.append(icon, content);
             }
 
-            function showPaymentSuccess(details) {
+            async function handleSubscriptionFailure(error) {
+                submitButton.disabled = false;
+                setPaymentState("idle");
+                showSubscriptionError(error);
+            }
+
+            function getCardDigits() {
+                return cardNumberInput.value.replace(/\D/g, "");
+            }
+
+            function hasValidLuhnNumber(value) {
+                const digits = value.replace(/\D/g, "");
+                if (!/^\d{12,19}$/.test(digits)) {
+                    return false;
+                }
+
+                let sum = 0;
+                let doubleDigit = false;
+                for (let index = digits.length - 1; index >= 0; index -= 1) {
+                    let digit = Number(digits[index]);
+                    if (doubleDigit) {
+                        digit *= 2;
+                        if (digit > 9) {
+                            digit -= 9;
+                        }
+                    }
+
+                    sum += digit;
+                    doubleDigit = !doubleDigit;
+                }
+
+                return sum % 10 === 0;
+            }
+
+            function formatCardNumber(value) {
+                return value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim();
+            }
+
+            function formatExpiryInput(value) {
+                const digits = value.replace(/\D/g, "").slice(0, 6);
+                if (digits.length <= 2) {
+                    return digits;
+                }
+
+                return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+            }
+
+            function getNormalizedCardExpiry(value) {
+                const match = value.trim().match(/^(0[1-9]|1[0-2])\/(\d{4})$/);
+                if (!match) {
+                    return null;
+                }
+
+                const month = Number(match[1]);
+                const year = Number(match[2]);
+                const now = new Date();
+                const currentYear = now.getFullYear();
+                const currentMonth = now.getMonth() + 1;
+
+                if (year < currentYear || year === currentYear && month < currentMonth) {
+                    return null;
+                }
+
+                if (year > currentYear + 20) {
+                    return null;
+                }
+
+                return `${year}-${String(month).padStart(2, "0")}`;
+            }
+
+            function updateCardFieldValidity() {
+                const expiry = getNormalizedCardExpiry(cardExpiryInput.value);
+                cardNumberInput.setCustomValidity(hasValidLuhnNumber(cardNumberInput.value) ? "" : "Enter a valid card number.");
+                cardExpiryInput.setCustomValidity(expiry ? "" : "Enter a valid expiry as MM/YYYY.");
+                cardCvvInput.setCustomValidity(/^\d{3,4}$/.test(cardCvvInput.value.trim()) ? "" : "Enter the 3 or 4 digit CVV.");
+            }
+
+            function showSubscriptionSuccess(details) {
                 message.className = "checkout-message success payment-success-card";
                 message.replaceChildren();
 
@@ -294,55 +310,59 @@
                 content.className = "payment-success-content";
 
                 const title = document.createElement("strong");
-                title.textContent = "Payment completed successfully";
+                title.textContent = "Subscription activated";
 
                 const text = document.createElement("p");
-                text.textContent = details.invoiceEmailSent
-                    ? `Invoice ${details.invoiceNumber} has been sent to the customer email.`
-                    : `Invoice ${details.invoiceNumber} was created, but the invoice email could not be sent. Please contact support.`;
+                if (details.invoicePending) {
+                    text.textContent = `Your monthly subscription is active. We will email the invoice after PayPal confirms the first billing payment. Reference: ${details.subscriptionId}.`;
+                } else if (details.invoiceEmailSent) {
+                    text.textContent = `Your monthly subscription is active and the invoice has been emailed to ${customerEmailInput.value.trim()}. Reference: ${details.subscriptionId}.`;
+                } else {
+                    text.textContent = `Your monthly subscription is active. We could not send the invoice email right now, but your subscription reference is ${details.subscriptionId}.`;
+                }
 
-                const note = document.createElement("small");
-                note.textContent = "A PDF invoice is attached to the email for customer records.";
-
-                content.append(title, text, note);
+                content.append(title, text);
                 message.append(icon, content);
             }
 
-            function validateInvoiceDetails() {
-                const customerName = customerNameInput.value.trim();
-                const customerEmail = customerEmailInput.value.trim();
+            function validateDetails() {
+                const requiredInputs = [
+                    customerNameInput,
+                    customerEmailInput,
+                    cardHolderNameInput,
+                    cardNumberInput,
+                    cardExpiryInput,
+                    cardCvvInput,
+                    billingAddressInput,
+                    billingCityInput,
+                    billingStateInput,
+                    billingPostalCodeInput
+                ];
 
-                if (!customerName || !customerEmail || !customerEmailInput.checkValidity()) {
-                    showMessage("error", "Please enter a valid customer name and invoice email before payment.");
-                    customerNameInput.reportValidity();
-                    customerEmailInput.reportValidity();
+                updateCardFieldValidity();
+                const invalidInput = requiredInputs.find((input) => !input.checkValidity());
+                if (invalidInput) {
+                    showMessage("error", invalidInput.validationMessage || "Please complete all required subscription details.");
+                    invalidInput.reportValidity();
                     return false;
                 }
 
                 return true;
             }
 
-            function getBillingAddressSummary() {
-                return [
-                    document.getElementById("card-billing-address-line-1").value,
-                    document.getElementById("card-billing-city").value,
-                    document.getElementById("card-billing-state").value,
-                    document.getElementById("card-billing-postal-code").value
-                ].map((value) => value.trim()).filter(Boolean).join(", ");
-            }
-
             function setPaymentState(state) {
                 const config = progressMap[state] || progressMap.idle;
-                const isProcessing = state === "submit" || state === "create" || state === "capture";
+                const isProcessing = state !== "idle" && state !== "done";
+                const activeIndex = progressSteps.findIndex((item) => item.dataset.step === config.active);
 
                 progress.classList.toggle("is-active", state !== "idle");
                 progress.classList.toggle("is-complete", state === "done");
                 progressFill.style.width = config.width;
 
-                progressSteps.forEach((step) => {
+                progressSteps.forEach((step, index) => {
                     const isActive = step.dataset.step === config.active;
                     step.classList.toggle("is-active", isActive);
-                    step.classList.toggle("is-done", state === "done" || progressSteps.indexOf(step) < progressSteps.findIndex((item) => item.dataset.step === config.active));
+                    step.classList.toggle("is-done", state === "done" || activeIndex >= 0 && index < activeIndex);
                 });
 
                 processingTitle.textContent = config.title;
@@ -353,114 +373,87 @@
                 processingOverlay.setAttribute("aria-hidden", isProcessing ? "false" : "true");
             }
 
-            async function createOrder() {
-                setPaymentState("create");
-                showMessage("info", "Creating secure order...");
-                const response = await fetch("/api/paypal/create-order", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ packageId })
-                });
-
-                const order = await response.json();
-                if (!response.ok) {
-                    throw new Error(order.detail || order.message || "Unable to create PayPal order.");
+            async function createCardSubscription() {
+                if (!validateDetails()) {
+                    setPaymentState("idle");
+                    throw new Error("Please complete all required subscription details.");
                 }
 
-                return order.id;
-            }
-
-            async function captureOrder(data) {
-                setPaymentState("capture");
-                showMessage("info", "Capturing payment...");
-                const response = await fetch("/api/paypal/capture-order", {
+                setPaymentState("subscribe");
+                const response = await fetch("/api/paypal/create-card-subscription", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        orderId: data.orderID,
                         packageId,
                         customerName: customerNameInput.value.trim(),
                         customerEmail: customerEmailInput.value.trim(),
-                        billingAddress: getBillingAddressSummary()
+                        card: {
+                            name: cardHolderNameInput.value.trim(),
+                            number: getCardDigits(),
+                            expiry: getNormalizedCardExpiry(cardExpiryInput.value),
+                            securityCode: cardCvvInput.value.trim()
+                        },
+                        billingAddress: {
+                            addressLine1: billingAddressInput.value.trim(),
+                            city: billingCityInput.value.trim(),
+                            state: billingStateInput.value.trim(),
+                            postalCode: billingPostalCodeInput.value.trim(),
+                            countryCode: "US"
+                        }
                     })
                 });
 
                 const details = await response.json();
                 if (!response.ok) {
-                    throw new Error(details.detail || details.message || "Unable to capture PayPal payment.");
+                    throw new Error(details.detail || details.message || "Unable to create PayPal subscription.");
                 }
 
-                setPaymentState("done");
-                showPaymentSuccess(details);
+                return details;
             }
 
-            const cardField = paypal.CardFields({
-                createOrder,
-                onApprove: captureOrder,
-                onError(error) {
-                    submitButton.disabled = false;
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                setPaymentState("details");
+                if (!validateDetails()) {
                     setPaymentState("idle");
-                    showPaymentError(error);
-                },
-                style: {
-                    input: {
-                        "color": "#1f2d3a",
-                        "border": "0",
-                        "font-size": "14px",
-                        "font-family": "Inter, Segoe UI, Arial, sans-serif",
-                        "font-weight": "600"
-                    },
-                    ":focus": {
-                        "color": "#1f2d3a",
-                        "border": "0"
-                    },
-                    ".invalid": {
-                        "color": "#1f2d3a",
-                        "border": "0"
-                    },
-                    ".valid": {
-                        "color": "#1f2d3a",
-                        "border": "0"
-                    }
+                    return;
                 }
-            });
 
-            if (cardField.isEligible()) {
-                cardField.NameField({ placeholder: "Name on card" }).render("#card-name-field-container");
-                cardField.NumberField({ placeholder: "4111 1111 1111 1111" }).render("#card-number-field-container");
-                cardField.ExpiryField({ placeholder: "MM/YY" }).render("#card-expiry-field-container");
-                cardField.CVVField({ placeholder: "123" }).render("#card-cvv-field-container");
+                submitButton.disabled = true;
+                showMessage("info", "Creating PayPal subscription...");
 
-                document.getElementById("advanced-card-form").addEventListener("submit", async (event) => {
-                    event.preventDefault();
-                    if (!validateInvoiceDetails()) {
+                try {
+                    const details = await createCardSubscription();
+                    if (details.requiresApproval && details.approvalUrl) {
+                        setPaymentState("redirect");
+                        window.location.assign(details.approvalUrl);
                         return;
                     }
 
-                    submitButton.disabled = true;
-                    setPaymentState("submit");
-                    showMessage("info", "Submitting card details securely...");
+                    setPaymentState("done");
+                    showSubscriptionSuccess(details);
+                    Array.from(form.elements).forEach((element) => {
+                        element.disabled = true;
+                    });
+                } catch (error) {
+                    await handleSubscriptionFailure(error);
+                }
+            });
 
-                    try {
-                        await cardField.submit({
-                            billingAddress: {
-                                addressLine1: document.getElementById("card-billing-address-line-1").value,
-                                adminArea2: document.getElementById("card-billing-city").value,
-                                adminArea1: document.getElementById("card-billing-state").value,
-                                postalCode: document.getElementById("card-billing-postal-code").value,
-                                countryCode: "US"
-                            }
-                        });
-                    } catch (error) {
-                        submitButton.disabled = false;
-                        setPaymentState("idle");
-                        showPaymentError(error);
-                    }
-                });
-            } else {
-                document.getElementById("advanced-card-form").classList.add("d-none");
-                showMessage("error", "Advanced card fields are not enabled for this sandbox business account. Enable Advanced Credit and Debit Card Payments in PayPal Developer Dashboard.");
-            }
+            cardNumberInput.addEventListener("input", () => {
+                cardNumberInput.value = formatCardNumber(cardNumberInput.value);
+                updateCardFieldValidity();
+            });
+
+            cardExpiryInput.addEventListener("input", () => {
+                cardExpiryInput.value = formatExpiryInput(cardExpiryInput.value);
+                updateCardFieldValidity();
+            });
+
+            cardCvvInput.addEventListener("input", () => {
+                cardCvvInput.value = cardCvvInput.value.replace(/\D/g, "").slice(0, 4);
+                updateCardFieldValidity();
+            });
         </script>
     }
 }

@@ -1,6 +1,5 @@
 using ActiveParkWebsite.Models;
 using ActiveParkWebsite.Options;
-using ActiveParkWebsite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
@@ -9,21 +8,20 @@ namespace ActiveParkWebsite.Pages;
 
 public class CheckoutModel(
     IOptions<List<ParkingPackage>> packageOptions,
-    IOptions<PayPalOptions> payPalOptions,
-    PayPalClient payPalClient) : PageModel
+    IOptions<PayPalOptions> payPalOptions) : PageModel
 {
     private readonly PayPalOptions _payPalOptions = payPalOptions.Value;
 
     public ParkingPackage? SelectedPackage { get; private set; }
-    public string? PayPalClientToken { get; private set; }
     public string? PayPalSetupError { get; private set; }
+    public string? SubscriptionStatus { get; private set; }
     public string PayPalClientId => _payPalOptions.ClientId;
     public string Currency => _payPalOptions.Currency;
     public bool IsPayPalConfigured => HasValue(_payPalOptions.ClientId) &&
                                       HasValue(_payPalOptions.ClientSecret) &&
-                                      !string.IsNullOrWhiteSpace(PayPalClientToken);
+                                      !string.IsNullOrWhiteSpace(SelectedPackage?.SubscriptionPlanId);
 
-    public async Task<IActionResult> OnGetAsync(string packageId, CancellationToken cancellationToken)
+    public IActionResult OnGet(string packageId, string? subscriptionStatus = null)
     {
         SelectedPackage = packageOptions.Value.FirstOrDefault(item => item.Id == packageId && !item.IsCustom);
         if (SelectedPackage is null)
@@ -31,19 +29,17 @@ public class CheckoutModel(
             return RedirectToPage("/Index", null, null, "pricing");
         }
 
+        SubscriptionStatus = subscriptionStatus;
+
         if (!HasValue(_payPalOptions.ClientId) || !HasValue(_payPalOptions.ClientSecret))
         {
             PayPalSetupError = "PayPal sandbox client id and secret are required in appsettings.json.";
             return Page();
         }
 
-        try
+        if (string.IsNullOrWhiteSpace(SelectedPackage.SubscriptionPlanId))
         {
-            PayPalClientToken = await payPalClient.GenerateClientTokenAsync(cancellationToken);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
-        {
-            PayPalSetupError = ex.Message;
+            PayPalSetupError = "PayPal subscription plan id is required for this package in appsettings.json.";
         }
 
         return Page();
