@@ -4,20 +4,23 @@ using ActiveParkWebsite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System.Net.Mail;
-using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.Configure<SupportEmailOptions>(builder.Configuration.GetSection("SupportEmail"));
-builder.Services.Configure<PayPalOptions>(builder.Configuration.GetSection("PayPal"));
+builder.Services.Configure<SquareOptions>(builder.Configuration.GetSection("Square"));
 builder.Services.Configure<List<ParkingPackage>>(builder.Configuration.GetSection("ParkingPackages"));
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
-builder.Services.AddHttpClient<PayPalClient>((serviceProvider, client) =>
+builder.Services.AddHttpClient<SquareClient>((serviceProvider, client) =>
 {
-    var options = serviceProvider.GetRequiredService<IOptions<PayPalOptions>>().Value;
-    client.BaseAddress = new Uri(options.BaseUrl);
+    var options = serviceProvider.GetRequiredService<IOptions<SquareOptions>>().Value;
+    client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/'));
 });
 
 var app = builder.Build();
@@ -38,41 +41,13 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapPost("/api/paypal/create-order", async (
-    [FromBody] PayPalOrderRequest request,
+app.MapPost("/api/square/create-subscription", async (
+    [FromBody] SquareCardSubscriptionRequest request,
     IOptions<List<ParkingPackage>> packageOptions,
-    PayPalClient payPalClient,
-    CancellationToken cancellationToken) =>
-{
-    var package = packageOptions.Value.FirstOrDefault(item => item.Id == request.PackageId);
-    if (package is null || package.IsCustom)
-    {
-        return Results.BadRequest(new { message = "Invalid package selected." });
-    }
-
-    try
-    {
-        return Results.Json(await payPalClient.CreateOrderAsync(package, cancellationToken));
-    }
-    catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
-    {
-        return Results.Problem(ex.Message, statusCode: StatusCodes.Status503ServiceUnavailable);
-    }
-});
-
-app.MapPost("/api/paypal/capture-order", async (
-    [FromBody] PayPalCaptureRequest request,
-    IOptions<List<ParkingPackage>> packageOptions,
-    PayPalClient payPalClient,
-    IEmailSender emailSender,
+    SquareClient squareClient,
     ILoggerFactory loggerFactory,
     CancellationToken cancellationToken) =>
 {
-    if (string.IsNullOrWhiteSpace(request.OrderId))
-    {
-        return Results.BadRequest(new { message = "Order id is required." });
-    }
-
     var package = packageOptions.Value.FirstOrDefault(item => item.Id == request.PackageId);
     if (package is null || package.IsCustom)
     {
@@ -81,55 +56,55 @@ app.MapPost("/api/paypal/capture-order", async (
 
     if (string.IsNullOrWhiteSpace(request.CustomerName) || string.IsNullOrWhiteSpace(request.CustomerEmail))
     {
-        return Results.BadRequest(new { message = "Customer name and email are required for the invoice." });
+        return Results.BadRequest(new { message = "Customer name and email are required for the subscription." });
+    }
+
+    if (string.IsNullOrWhiteSpace(request.SourceId))
+    {
+        return Results.BadRequest(new { message = "Square card token is required for the subscription." });
     }
 
     if (!MailAddress.TryCreate(request.CustomerEmail, out _))
     {
-        return Results.BadRequest(new { message = "Enter a valid customer email for the invoice." });
+        return Results.BadRequest(new { message = "Enter a valid customer email for the subscription." });
     }
 
     try
     {
-        var details = await payPalClient.CaptureOrderAsync(request.OrderId, cancellationToken);
-        var invoice = new PaymentInvoice
-        {
-            InvoiceNumber = $"AP-{DateTimeOffset.UtcNow:yyyyMMdd}-{request.OrderId[^Math.Min(6, request.OrderId.Length)..]}",
-            OrderId = request.OrderId,
-            TransactionId = ExtractCaptureId(details),
-            CustomerName = request.CustomerName.Trim(),
-            CustomerEmail = request.CustomerEmail.Trim(),
-            PackageName = package.Name,
-            PackageDescription = package.Description,
-            Amount = package.Price,
-            Currency = package.Currency,
-            PaidAt = DateTimeOffset.UtcNow,
-            BillingAddress = request.BillingAddress?.Trim() ?? string.Empty
-        };
-
-        var invoiceEmailSent = true;
-        try
-        {
-            await emailSender.SendPaymentInvoiceAsync(invoice, cancellationToken);
-        }
-        catch (Exception ex) when (ex is SmtpException or InvalidOperationException or IOException)
-        {
-            invoiceEmailSent = false;
-            loggerFactory.CreateLogger("PaymentInvoice")
-                .LogError(ex, "Invoice email failed for PayPal order {OrderId}", request.OrderId);
-        }
+        var subscription = await squareClient.CreateSubscriptionFromCardTokenAsync(package, request, cancellationToken);
 
         return Results.Json(new
         {
-            payment = details,
-            invoiceNumber = invoice.InvoiceNumber,
-            invoiceEmailSent
+            subscriptionId = subscription.SubscriptionId,
+            customerId = subscription.CustomerId,
+            cardId = subscription.CardId,
+            status = subscription.Status,
+            packageName = package.Name
         });
     }
     catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
     {
+        loggerFactory.CreateLogger("SquareSubscription")
+            .LogError(ex, "Square custom card subscription creation failed for package {PackageId}", request.PackageId);
+
         return Results.Problem(ex.Message, statusCode: StatusCodes.Status503ServiceUnavailable);
     }
+});
+
+app.MapPost("/api/square/client-error", (
+    [FromBody] SquareClientErrorRequest request,
+    ILoggerFactory loggerFactory) =>
+{
+    loggerFactory.CreateLogger("SquareCheckout")
+        .LogWarning(
+            "Square client-side error. Package: {PackageId}. Phase: {Phase}. Name: {ErrorName}. Message: {ErrorMessage}. Details: {ErrorDetails}",
+            request.PackageId,
+            DisplayValue(request.Phase),
+            DisplayValue(request.ErrorName),
+            DisplayValue(request.ErrorMessage),
+            DisplayValue(request.ErrorDetails));
+
+    return Results.NoContent();
 });
 
 app.MapRazorPages()
@@ -137,27 +112,14 @@ app.MapRazorPages()
 
 app.Run();
 
-static string ExtractCaptureId(JsonElement details)
+static string DisplayValue(string? value)
 {
-    if (details.TryGetProperty("purchase_units", out var units) &&
-        units.ValueKind == JsonValueKind.Array &&
-        units.GetArrayLength() > 0 &&
-        units[0].TryGetProperty("payments", out var payments) &&
-        payments.TryGetProperty("captures", out var captures) &&
-        captures.ValueKind == JsonValueKind.Array &&
-        captures.GetArrayLength() > 0 &&
-        captures[0].TryGetProperty("id", out var id))
-    {
-        return id.GetString() ?? string.Empty;
-    }
-
-    return string.Empty;
+    return string.IsNullOrWhiteSpace(value) ? "(empty)" : value.Trim();
 }
 
-internal sealed record PayPalOrderRequest(string PackageId);
-internal sealed record PayPalCaptureRequest(
-    string OrderId,
+internal sealed record SquareClientErrorRequest(
     string PackageId,
-    string CustomerName,
-    string CustomerEmail,
-    string? BillingAddress);
+    string? Phase,
+    string? ErrorName,
+    string? ErrorMessage,
+    string? ErrorDetails);

@@ -84,7 +84,7 @@ public sealed class SmtpEmailSender(IOptions<SupportEmailOptions> options, ILogg
                        <tr><td style="padding:8px;border-bottom:1px solid #dbe5ec"><strong>Invoice</strong></td><td style="padding:8px;border-bottom:1px solid #dbe5ec">{WebUtility.HtmlEncode(invoice.InvoiceNumber)}</td></tr>
                        <tr><td style="padding:8px;border-bottom:1px solid #dbe5ec"><strong>Package</strong></td><td style="padding:8px;border-bottom:1px solid #dbe5ec">{WebUtility.HtmlEncode(invoice.PackageName)}</td></tr>
                        <tr><td style="padding:8px;border-bottom:1px solid #dbe5ec"><strong>Amount</strong></td><td style="padding:8px;border-bottom:1px solid #dbe5ec">{invoice.Currency} {invoice.Amount:0.00}</td></tr>
-                       <tr><td style="padding:8px;border-bottom:1px solid #dbe5ec"><strong>PayPal Order</strong></td><td style="padding:8px;border-bottom:1px solid #dbe5ec">{WebUtility.HtmlEncode(invoice.OrderId)}</td></tr>
+                       <tr><td style="padding:8px;border-bottom:1px solid #dbe5ec"><strong>Payment Reference</strong></td><td style="padding:8px;border-bottom:1px solid #dbe5ec">{WebUtility.HtmlEncode(invoice.OrderId)}</td></tr>
                      </table>
                      <p>If you have any billing questions, reply to this email and our support team will help.</p>
                      <p style="margin-top:22px">Regards,<br />ActivePark Support</p>

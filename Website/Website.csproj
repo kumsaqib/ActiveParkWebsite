@@ -6,6 +6,7 @@
     <AssemblyName>ActiveParkWebsite</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>53067420-e44d-410b-ae3d-8d8f47391030</UserSecretsId>
   </PropertyGroup>
 
 </Project>

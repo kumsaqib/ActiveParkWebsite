@@ -29,7 +29,7 @@ public static class InvoicePdfGenerator
         Text(stream, Display(invoice.BillingAddress), 48, 508, 10, "F1", "0.33 0.43 0.50");
 
         Text(stream, "Payment Details", 350, 565, 12, "F2", "0.12 0.22 0.30");
-        Text(stream, $"PayPal Order: {invoice.OrderId}", 350, 544, 9, "F1", "0.33 0.43 0.50");
+        Text(stream, $"Payment Reference: {invoice.OrderId}", 350, 544, 9, "F1", "0.33 0.43 0.50");
         Text(stream, $"Transaction: {Display(invoice.TransactionId)}", 350, 526, 9, "F1", "0.33 0.43 0.50");
         Text(stream, "Status: Paid", 350, 508, 9, "F2", "0.11 0.45 0.26");
 

@@ -1,4 +1,6 @@
 @page
+@using System.Globalization
+@using System.Text.Json
 @model CheckoutModel
 @{
     ViewData["Title"] = "Checkout";
@@ -9,7 +11,7 @@
 <section class="page-hero">
     <div class="container">
         <h1 class="fw-bold mb-2">Checkout</h1>
-        <p class="text-muted mb-0">Complete your ActivePark software package purchase through a secure checkout.</p>
+        <p class="text-muted mb-0">Complete your ActivePark software package subscription with secure Square card fields.</p>
     </div>
 </section>
 
@@ -26,9 +28,9 @@
                     <div class="checkout-summary-body">
                         <p class="text-muted">@Model.SelectedPackage?.Description</p>
                         <ul class="package-list list-unstyled mb-4">
-                            <li><i class="fas fa-check"></i> Secure advanced card fields</li>
-                            <li><i class="fas fa-check"></i> Monthly software package billing amount</li>
-                            <li><i class="fas fa-check"></i> Support team follow-up after payment</li>
+                            <li><i class="fas fa-check"></i> Square secure embedded card fields</li>
+                            <li><i class="fas fa-check"></i> Monthly recurring subscription billing</li>
+                            <li><i class="fas fa-check"></i> Card-on-file billing managed by Square</li>
                         </ul>
                         <a asp-page="/Index" asp-fragment="pricing" class="btn btn-package-outline w-100">Change Package</a>
                     </div>
@@ -39,82 +41,80 @@
                     <div class="payment-panel-title">
                         <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
                         <div>
-                            <h2>Secure Payment Details</h2>
+                            <h2>Secure Subscription Details</h2>
                         </div>
                     </div>
 
-                    @if (!Model.IsPayPalConfigured)
+                    @if (string.Equals(Model.CheckoutStatus, "success", StringComparison.OrdinalIgnoreCase))
                     {
-                        <div class="paypal-placeholder">
+                        <div class="checkout-message success payment-success-card">
+                            <div class="payment-success-icon"><i class="fas fa-check"></i></div>
+                            <div class="payment-success-content">
+                                <strong>Subscription started</strong>
+                                <p>Square has created the recurring monthly subscription.</p>
+                                @if (!string.IsNullOrWhiteSpace(Model.SquareSubscriptionId))
+                                {
+                                    <small>Subscription ID: @Model.SquareSubscriptionId</small>
+                                }
+                                else
+                                {
+                                    <small>Square will manage renewal charges, card-on-file billing, invoices, and receipts.</small>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (!Model.IsCheckoutConfigured)
+                    {
+                        <div class="payment-placeholder">
                             <i class="fas fa-lock"></i>
-                            <strong>Advanced card checkout needs PayPal sandbox setup</strong>
-                            <p>@(Model.PayPalSetupError ?? "Add sandbox client id and secret in appsettings.json, then reload this page.")</p>
+                            <strong>Square custom card subscriptions need setup</strong>
+                            <p>@(Model.SquareSetupError ?? "Add Square application ID, access token, location ID, and plan variation IDs, then reload this page.")</p>
                         </div>
                     }
                     else
                     {
-                        <form id="advanced-card-form" class="advanced-card-form">
+                        <form id="subscription-checkout-form" class="advanced-card-form">
                             <div class="billing-divider">
-                                <span>Invoice Details</span>
+                                <span>Customer Details</span>
                             </div>
 
-                            <div class="card-field-grid">
+                            <div class="card-field-grid customer-field-grid">
                                 <div class="field-row">
                                     <label for="customer-full-name">Customer Name</label>
                                     <input id="customer-full-name" class="checkout-input" autocomplete="name" placeholder="Full name" required />
                                 </div>
                                 <div class="field-row">
-                                    <label for="customer-email">Invoice Email</label>
+                                    <label for="customer-email">Billing Email</label>
                                     <input id="customer-email" class="checkout-input" type="email" autocomplete="email" placeholder="email@example.com" required />
                                 </div>
                             </div>
 
-                            <div class="field-row">
-                                <label for="card-name-field-container">Cardholder Name</label>
-                                <div id="card-name-field-container" class="paypal-card-field"></div>
-                            </div>
-
-                            <div class="field-row">
-                                <label for="card-number-field-container">Card Number</label>
-                                <div id="card-number-field-container" class="paypal-card-field"></div>
-                            </div>
-
-                            <div class="card-field-grid">
-                                <div class="field-row">
-                                    <label for="card-expiry-field-container">Expiry</label>
-                                    <div id="card-expiry-field-container" class="paypal-card-field"></div>
-                                </div>
-                                <div class="field-row">
-                                    <label for="card-cvv-field-container">CVV</label>
-                                    <div id="card-cvv-field-container" class="paypal-card-field"></div>
-                                </div>
-                            </div>
-
                             <div class="billing-divider">
-                                <span>Billing Address</span>
+                                <span>Card Details</span>
                             </div>
 
                             <div class="field-row">
-                                <label for="card-billing-address-line-1">Address Line 1</label>
-                                <input id="card-billing-address-line-1" class="checkout-input" autocomplete="billing address-line1" placeholder="123 Main Street" />
-                            </div>
-                            <div class="billing-three-grid">
-                                <div class="field-row">
-                                    <label for="card-billing-city">City</label>
-                                    <input id="card-billing-city" class="checkout-input" autocomplete="billing address-level2" placeholder="City" />
+                                <label for="square-card-container">Card</label>
+                                <div id="square-card-frame" class="square-card-frame is-loading" aria-busy="true">
+                                    <div id="square-card-container" class="hosted-card-field square-card-container"></div>
+                                    <div class="square-card-skeleton" aria-hidden="true">
+                                        <span class="square-card-skeleton-chip"></span>
+                                        <span class="square-card-skeleton-line"></span>
+                                        <span class="square-card-skeleton-short"></span>
+                                        <span class="square-card-skeleton-short cvv"></span>
+                                    </div>
                                 </div>
-                                <div class="field-row">
-                                    <label for="card-billing-state">State</label>
-                                    <input id="card-billing-state" class="checkout-input" autocomplete="billing address-level1" placeholder="State" />
-                                </div>
-                                <div class="field-row">
-                                    <label for="card-billing-postal-code">Postal Code</label>
-                                    <input id="card-billing-postal-code" class="checkout-input" autocomplete="billing postal-code" placeholder="Postal code" />
-                                </div>
+                                <small id="card-field-status" class="card-field-status" aria-live="polite"></small>
                             </div>
 
-                            <button id="card-field-submit-button" type="submit" class="btn btn-package-primary advanced-pay-button">
-                                <span class="pay-button-label">Pay Now</span>
+                            <label class="subscription-consent">
+                                <input id="subscription-consent" type="checkbox" required />
+                                <span>I authorize ActivePark to start the selected monthly software package subscription through Square. Card details, card-on-file storage, invoices, and renewals are handled by Square.</span>
+                            </label>
+
+                            <button id="card-field-submit-button" type="submit" class="btn btn-package-primary advanced-pay-button" disabled>
+                                <span class="pay-button-label">Start Subscription</span>
                                 <span class="pay-button-spinner" aria-hidden="true"></span>
                             </button>
                         </form>
@@ -124,9 +124,9 @@
                                 <span class="payment-progress-fill"></span>
                             </div>
                             <div class="payment-progress-steps">
-                                <span data-step="submit">Secure details</span>
-                                <span data-step="create">Create order</span>
-                                <span data-step="capture">Capture payment</span>
+                                <span data-step="submit">Validate</span>
+                                <span data-step="tokenize">Secure card</span>
+                                <span data-step="create">Start plan</span>
                                 <span data-step="done">Done</span>
                             </div>
                         </div>
@@ -134,11 +134,12 @@
                         <div id="payment-processing-overlay" class="payment-processing-overlay" aria-hidden="true">
                             <div class="processing-panel">
                                 <div class="processing-ring"></div>
-                                <strong id="processing-title">Securing payment</strong>
-                                <span id="processing-copy">Please keep this screen open while PayPal processes your payment.</span>
+                                <strong id="processing-title">Preparing checkout</strong>
+                                <span id="processing-copy">Please keep this screen open while the subscription is started.</span>
                             </div>
                         </div>
                     }
+
                     <div id="checkout-message" class="checkout-message"></div>
                 </div>
             </div>
@@ -147,12 +148,17 @@
 </section>
 
 @section Scripts {
-    @if (Model.IsPayPalConfigured && Model.SelectedPackage is not null)
+    @if (Model.IsCheckoutConfigured && Model.SelectedPackage is not null)
     {
-        <script src="https://www.paypal.com/sdk/js?client-id=@Model.PayPalClientId&currency=@Model.Currency&intent=capture&components=card-fields" data-client-token="@Model.PayPalClientToken"></script>
+        <script src="@Model.SquareWebPaymentsSdkUrl"></script>
         <script>
-            const packageId = "@Model.SelectedPackage.Id";
+            const packageId = @Html.Raw(JsonSerializer.Serialize(Model.SelectedPackage.Id));
+            const squareApplicationId = @Html.Raw(JsonSerializer.Serialize(Model.SquareApplicationId));
+            const squareLocationId = @Html.Raw(JsonSerializer.Serialize(Model.SquareLocationId));
+            const subscriptionAmount = @Html.Raw(JsonSerializer.Serialize(Model.SelectedPackage.Price.ToString("0.00", CultureInfo.InvariantCulture)));
+            const subscriptionCurrency = @Html.Raw(JsonSerializer.Serialize(Model.SelectedPackage.Currency));
             const message = document.getElementById("checkout-message");
+            const form = document.getElementById("subscription-checkout-form");
             const submitButton = document.getElementById("card-field-submit-button");
             const payButtonLabel = submitButton.querySelector(".pay-button-label");
             const progress = document.getElementById("payment-progress");
@@ -163,42 +169,47 @@
             const processingCopy = document.getElementById("processing-copy");
             const customerNameInput = document.getElementById("customer-full-name");
             const customerEmailInput = document.getElementById("customer-email");
+            const consentInput = document.getElementById("subscription-consent");
+            const cardFrame = document.getElementById("square-card-frame");
+            const cardFieldStatus = document.getElementById("card-field-status");
+            let currentPaymentPhase = "idle";
+            let squareCard;
+            let isCardReady = false;
 
             const progressMap = {
-                idle: { width: "0%", active: "", title: "", copy: "", button: "Pay Now", overlay: false },
+                idle: { width: "0%", active: "", title: "", copy: "", button: "Start Subscription" },
                 submit: {
-                    width: "26%",
+                    width: "22%",
                     active: "submit",
-                    title: "Securing card details",
-                    copy: "Your card details are being submitted through PayPal secure fields.",
-                    button: "Processing..."
+                    title: "Validating details",
+                    copy: "We are checking the customer and subscription details.",
+                    button: "Checking..."
+                },
+                tokenize: {
+                    width: "54%",
+                    active: "tokenize",
+                    title: "Securing card",
+                    copy: "Square is tokenizing the card details.",
+                    button: "Securing..."
                 },
                 create: {
-                    width: "52%",
+                    width: "84%",
                     active: "create",
-                    title: "Creating order",
-                    copy: "We are preparing your ActivePark software package order.",
-                    button: "Creating order..."
-                },
-                capture: {
-                    width: "78%",
-                    active: "capture",
-                    title: "Capturing payment",
-                    copy: "PayPal is confirming the payment. This usually takes a few seconds.",
-                    button: "Capturing..."
+                    title: "Starting subscription",
+                    copy: "Square is creating the customer, card on file, and monthly subscription.",
+                    button: "Starting..."
                 },
                 done: {
                     width: "100%",
                     active: "done",
-                    title: "Payment complete",
-                    copy: "Your package payment has been captured successfully.",
-                    button: "Payment Complete",
-                    overlay: false
+                    title: "Subscription started",
+                    copy: "Square has created the recurring monthly subscription.",
+                    button: "Subscription Started"
                 }
             };
 
             function showMessage(type, text) {
-                message.className = `checkout-message ${type}`;
+                message.className = text ? `checkout-message ${type}` : "checkout-message";
                 message.textContent = text;
             }
 
@@ -206,34 +217,34 @@
                 const rawMessage = typeof error === "string" ? error : error?.message || "";
                 const normalized = rawMessage.toLowerCase();
 
-                if (normalized.includes("validation_error") || normalized.includes("unprocessable_entity") || normalized.includes("card/number")) {
-                    return {
-                        title: "Payment details could not be verified",
-                        text: "PayPal could not verify the card information. Please check the card number, expiry date, CVV, and billing address, then try again.",
-                        detail: "PayPal validation failed while confirming the card payment source."
-                    };
-                }
-
-                if (normalized.includes("instrument_declined") || normalized.includes("declined")) {
-                    return {
-                        title: "Payment was declined",
-                        text: "The card issuer or PayPal declined this payment. Please try another card or contact the card provider.",
-                        detail: "Payment instrument declined."
-                    };
-                }
-
                 if (normalized.includes("network") || normalized.includes("failed to fetch") || normalized.includes("timeout")) {
                     return {
                         title: "Connection interrupted",
-                        text: "We could not reach PayPal securely. Please check your connection and try again.",
-                        detail: "Network or timeout error while contacting PayPal."
+                        text: "We could not reach Square securely. Please check your connection and try again.",
+                        detail: "Network or timeout error while starting the Square subscription."
+                    };
+                }
+
+                if (normalized.includes("token") || normalized.includes("card") || normalized.includes("verification")) {
+                    return {
+                        title: "Card could not be verified",
+                        text: "Square could not verify the card details. Please review the card information and try again.",
+                        detail: rawMessage ? rawMessage.slice(0, 220) : "Square card tokenization error."
+                    };
+                }
+
+                if (normalized.includes("customer") || normalized.includes("subscription") || normalized.includes("plan variation") || normalized.includes("location") || normalized.includes("api")) {
+                    return {
+                        title: "Square subscription could not be started",
+                        text: "Square could not create the recurring subscription. Please contact support.",
+                        detail: rawMessage ? rawMessage.slice(0, 220) : "Square subscription configuration error."
                     };
                 }
 
                 return {
-                    title: "Payment could not be completed",
-                    text: "Something prevented PayPal from completing this payment. Please review the details and try again.",
-                    detail: rawMessage ? rawMessage.slice(0, 220) : "Unknown payment error."
+                    title: "Subscription could not be started",
+                    text: "Something prevented the Square subscription from starting. Please review the details and try again.",
+                    detail: rawMessage ? rawMessage.slice(0, 220) : "Unknown Square subscription error."
                 };
             }
 
@@ -263,8 +274,8 @@
                 retry.className = "payment-error-action";
                 retry.textContent = "Try again";
                 retry.addEventListener("click", () => {
-                    showMessage("info", "Please review your payment details and submit again.");
-                    submitButton.disabled = false;
+                    showMessage("info", "Please review your subscription details and continue again.");
+                    submitButton.disabled = !isCardReady;
                     submitButton.focus();
                 });
 
@@ -282,7 +293,7 @@
                 message.append(icon, content);
             }
 
-            function showPaymentSuccess(details) {
+            function showSubscriptionSuccess(details) {
                 message.className = "checkout-message success payment-success-card";
                 message.replaceChildren();
 
@@ -294,55 +305,157 @@
                 content.className = "payment-success-content";
 
                 const title = document.createElement("strong");
-                title.textContent = "Payment completed successfully";
+                title.textContent = "Subscription started";
 
                 const text = document.createElement("p");
-                text.textContent = details.invoiceEmailSent
-                    ? `Invoice ${details.invoiceNumber} has been sent to the customer email.`
-                    : `Invoice ${details.invoiceNumber} was created, but the invoice email could not be sent. Please contact support.`;
+                text.textContent = `${details.packageName || "Package"} subscription is active with Square.`;
 
-                const note = document.createElement("small");
-                note.textContent = "A PDF invoice is attached to the email for customer records.";
+                const detail = document.createElement("small");
+                detail.textContent = `Subscription ID: ${details.subscriptionId || "created"}`;
 
-                content.append(title, text, note);
+                content.append(title, text, detail);
                 message.append(icon, content);
             }
 
-            function validateInvoiceDetails() {
+            function validateSubscriptionDetails() {
                 const customerName = customerNameInput.value.trim();
                 const customerEmail = customerEmailInput.value.trim();
 
+                if (!isCardReady || !squareCard) {
+                    showMessage("error", "The secure Square card form is still loading. Please try again in a moment.");
+                    return false;
+                }
+
                 if (!customerName || !customerEmail || !customerEmailInput.checkValidity()) {
-                    showMessage("error", "Please enter a valid customer name and invoice email before payment.");
+                    showMessage("error", "Please enter a valid customer name and billing email before continuing.");
                     customerNameInput.reportValidity();
                     customerEmailInput.reportValidity();
+                    return false;
+                }
+
+                if (!consentInput.checked) {
+                    showMessage("error", "Please accept the monthly subscription authorization before continuing.");
+                    consentInput.reportValidity();
                     return false;
                 }
 
                 return true;
             }
 
-            function getBillingAddressSummary() {
-                return [
-                    document.getElementById("card-billing-address-line-1").value,
-                    document.getElementById("card-billing-city").value,
-                    document.getElementById("card-billing-state").value,
-                    document.getElementById("card-billing-postal-code").value
-                ].map((value) => value.trim()).filter(Boolean).join(", ");
+            function splitCustomerName(value) {
+                const parts = value.trim().split(/\s+/).filter(Boolean);
+                return {
+                    givenName: parts[0] || "",
+                    familyName: parts.slice(1).join(" ")
+                };
+            }
+
+            async function tokenizeCard() {
+                const name = splitCustomerName(customerNameInput.value);
+                const verificationDetails = {
+                    intent: "STORE",
+                    billingContact: {
+                        givenName: name.givenName,
+                        familyName: name.familyName,
+                        email: customerEmailInput.value.trim(),
+                        countryCode: "US"
+                    },
+                    customerInitiated: true,
+                    sellerKeyedIn: false
+                };
+
+                resizeSquareCard();
+
+                let result;
+                try {
+                    result = await squareCard.tokenize(verificationDetails);
+                } catch (error) {
+                    if (!isSquareUnexpectedCardError(error)) {
+                        throw error;
+                    }
+
+                    result = await squareCard.tokenize();
+                }
+
+                return getTokenFromResult(result);
+            }
+
+            function getTokenFromResult(result) {
+                if (result.status === "OK") {
+                    return result.token;
+                }
+
+                const errors = (result.errors || [])
+                    .map((item) => item.message || item.detail || item.code)
+                    .filter(Boolean)
+                    .join(" ");
+                throw new Error(errors || `Square card tokenization failed with status ${result.status}.`);
+            }
+
+            function isSquareUnexpectedCardError(error) {
+                const message = typeof error === "string" ? error : error?.message || "";
+                const name = typeof error === "string" ? "" : error?.name || "";
+                return name === "UnexpectedError" ||
+                    message.toLowerCase().includes("unexpected error occurred while using card");
+            }
+
+            function serializePaymentError(error) {
+                if (typeof error === "string") {
+                    return { name: "SquareError", message: error, details: "" };
+                }
+
+                let details = "";
+                try {
+                    details = JSON.stringify(error, Object.getOwnPropertyNames(error || {}));
+                } catch {
+                    details = "";
+                }
+
+                return {
+                    name: error?.name || "SquareError",
+                    message: error?.message || String(error || "Unknown Square error."),
+                    details: details.slice(0, 1000)
+                };
+            }
+
+            function getSquareClientErrorDetail(error) {
+                const message = typeof error === "string" ? error : error?.message || "";
+                return message ? message.slice(0, 180) : "Please refresh and try again.";
+            }
+
+            function logSquareClientError(error, phase = currentPaymentPhase) {
+                const serialized = serializePaymentError(error);
+                return fetch("/api/square/client-error", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        packageId,
+                        phase,
+                        errorName: serialized.name,
+                        errorMessage: serialized.message.slice(0, 500),
+                        errorDetails: serialized.details
+                    }),
+                    keepalive: true
+                }).catch(() => {
+                    // Logging should not block customer retry.
+                });
             }
 
             function setPaymentState(state) {
+                currentPaymentPhase = state;
                 const config = progressMap[state] || progressMap.idle;
-                const isProcessing = state === "submit" || state === "create" || state === "capture";
+                const isProcessing = state === "submit" || state === "tokenize" || state === "create";
 
                 progress.classList.toggle("is-active", state !== "idle");
                 progress.classList.toggle("is-complete", state === "done");
                 progressFill.style.width = config.width;
 
                 progressSteps.forEach((step) => {
+                    const activeIndex = progressSteps.findIndex((item) => item.dataset.step === config.active);
+                    const stepIndex = progressSteps.indexOf(step);
                     const isActive = step.dataset.step === config.active;
                     step.classList.toggle("is-active", isActive);
-                    step.classList.toggle("is-done", state === "done" || progressSteps.indexOf(step) < progressSteps.findIndex((item) => item.dataset.step === config.active));
+                    step.classList.toggle("is-done", state === "done" || (activeIndex >= 0 && stepIndex < activeIndex));
                 });
 
                 processingTitle.textContent = config.title;
@@ -353,114 +466,94 @@
                 processingOverlay.setAttribute("aria-hidden", isProcessing ? "false" : "true");
             }
 
-            async function createOrder() {
-                setPaymentState("create");
-                showMessage("info", "Creating secure order...");
-                const response = await fetch("/api/paypal/create-order", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ packageId })
-                });
-
-                const order = await response.json();
-                if (!response.ok) {
-                    throw new Error(order.detail || order.message || "Unable to create PayPal order.");
-                }
-
-                return order.id;
+            function setCardFrameState(state) {
+                cardFrame.classList.toggle("is-loading", state === "loading");
+                cardFrame.classList.toggle("is-ready", state === "ready");
+                cardFrame.classList.toggle("is-error", state === "error");
+                cardFrame.setAttribute("aria-busy", state === "loading" ? "true" : "false");
             }
 
-            async function captureOrder(data) {
-                setPaymentState("capture");
-                showMessage("info", "Capturing payment...");
-                const response = await fetch("/api/paypal/capture-order", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        orderId: data.orderID,
-                        packageId,
-                        customerName: customerNameInput.value.trim(),
-                        customerEmail: customerEmailInput.value.trim(),
-                        billingAddress: getBillingAddressSummary()
-                    })
-                });
+            async function initializeSquareCard() {
+                setCardFrameState("loading");
+                cardFieldStatus.textContent = "Loading secure Square card form...";
+                try {
+                    if (!window.Square) {
+                        throw new Error("Square Web Payments SDK could not be loaded.");
+                    }
 
-                const details = await response.json();
-                if (!response.ok) {
-                    throw new Error(details.detail || details.message || "Unable to capture PayPal payment.");
-                }
-
-                setPaymentState("done");
-                showPaymentSuccess(details);
-            }
-
-            const cardField = paypal.CardFields({
-                createOrder,
-                onApprove: captureOrder,
-                onError(error) {
+                    const payments = window.Square.payments(squareApplicationId, squareLocationId);
+                    squareCard = await payments.card();
+                    await squareCard.attach("#square-card-container");
+                    resizeSquareCard();
+                    window.setTimeout(resizeSquareCard, 100);
+                    window.setTimeout(resizeSquareCard, 400);
+                    isCardReady = true;
                     submitButton.disabled = false;
+                    setCardFrameState("ready");
+                    cardFieldStatus.textContent = "Card form ready.";
+                    showMessage("", "");
+                } catch (error) {
+                    isCardReady = false;
+                    submitButton.disabled = true;
+                    setCardFrameState("error");
+                    cardFieldStatus.textContent = `Card form could not be loaded. ${getSquareClientErrorDetail(error)}`;
+                    showPaymentError(error);
+                    await logSquareClientError(error, "initialize");
+                }
+            }
+
+            function resizeSquareCard() {
+                if (squareCard && typeof squareCard.recalculateSize === "function") {
+                    squareCard.recalculateSize();
+                }
+            }
+
+            window.addEventListener("resize", resizeSquareCard);
+
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!validateSubscriptionDetails()) {
+                    return;
+                }
+
+                submitButton.disabled = true;
+                setPaymentState("submit");
+                showMessage("info", "Starting Square subscription...");
+
+                try {
+                    setPaymentState("tokenize");
+                    const sourceId = await tokenizeCard();
+
+                    setPaymentState("create");
+                    const response = await fetch("/api/square/create-subscription", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            packageId,
+                            sourceId,
+                            customerName: customerNameInput.value.trim(),
+                            customerEmail: customerEmailInput.value.trim()
+                        })
+                    });
+
+                    const details = await response.json();
+                    if (!response.ok) {
+                        throw new Error(details.detail || details.message || "Unable to create Square subscription.");
+                    }
+
+                    setPaymentState("done");
+                    showSubscriptionSuccess(details);
+                    const nextUrl = `/Checkout?packageId=${encodeURIComponent(packageId)}&square=success&subscription_id=${encodeURIComponent(details.subscriptionId || "")}`;
+                    window.history.replaceState({}, "", nextUrl);
+                } catch (error) {
+                    await logSquareClientError(error);
+                    submitButton.disabled = !isCardReady;
                     setPaymentState("idle");
                     showPaymentError(error);
-                },
-                style: {
-                    input: {
-                        "color": "#1f2d3a",
-                        "border": "0",
-                        "font-size": "14px",
-                        "font-family": "Inter, Segoe UI, Arial, sans-serif",
-                        "font-weight": "600"
-                    },
-                    ":focus": {
-                        "color": "#1f2d3a",
-                        "border": "0"
-                    },
-                    ".invalid": {
-                        "color": "#1f2d3a",
-                        "border": "0"
-                    },
-                    ".valid": {
-                        "color": "#1f2d3a",
-                        "border": "0"
-                    }
                 }
             });
 
-            if (cardField.isEligible()) {
-                cardField.NameField({ placeholder: "Name on card" }).render("#card-name-field-container");
-                cardField.NumberField({ placeholder: "4111 1111 1111 1111" }).render("#card-number-field-container");
-                cardField.ExpiryField({ placeholder: "MM/YY" }).render("#card-expiry-field-container");
-                cardField.CVVField({ placeholder: "123" }).render("#card-cvv-field-container");
-
-                document.getElementById("advanced-card-form").addEventListener("submit", async (event) => {
-                    event.preventDefault();
-                    if (!validateInvoiceDetails()) {
-                        return;
-                    }
-
-                    submitButton.disabled = true;
-                    setPaymentState("submit");
-                    showMessage("info", "Submitting card details securely...");
-
-                    try {
-                        await cardField.submit({
-                            billingAddress: {
-                                addressLine1: document.getElementById("card-billing-address-line-1").value,
-                                adminArea2: document.getElementById("card-billing-city").value,
-                                adminArea1: document.getElementById("card-billing-state").value,
-                                postalCode: document.getElementById("card-billing-postal-code").value,
-                                countryCode: "US"
-                            }
-                        });
-                    } catch (error) {
-                        submitButton.disabled = false;
-                        setPaymentState("idle");
-                        showPaymentError(error);
-                    }
-                });
-            } else {
-                document.getElementById("advanced-card-form").classList.add("d-none");
-                showMessage("error", "Advanced card fields are not enabled for this sandbox business account. Enable Advanced Credit and Debit Card Payments in PayPal Developer Dashboard.");
-            }
+            initializeSquareCard();
         </script>
     }
 }

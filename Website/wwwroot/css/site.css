@@ -516,14 +516,7 @@ footer .small {
   width: 48px;
 }
 
-.paypal-button-shell {
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 18px;
-}
-
-.paypal-placeholder {
+.payment-placeholder {
   align-items: center;
   background: var(--soft);
   border: 1px dashed #b8c9d6;
@@ -537,16 +530,16 @@ footer .small {
   text-align: center;
 }
 
-.paypal-placeholder i {
-  color: #0070ba;
+.payment-placeholder i {
+  color: var(--accent);
   font-size: 2rem;
 }
 
-.paypal-placeholder strong {
+.payment-placeholder strong {
   color: var(--ink);
 }
 
-.paypal-placeholder p {
+.payment-placeholder p {
   margin: 0;
   max-width: 420px;
 }
@@ -561,6 +554,10 @@ footer .small {
   gap: 6px;
 }
 
+.field-row-full {
+  grid-column: 1 / -1;
+}
+
 .field-row label {
   color: #304354;
   font-size: 0.84rem;
@@ -571,44 +568,149 @@ footer .small {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
-  height: 42px;
-  min-height: 42px;
-  padding: 8px 12px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  height: 50px;
+  min-height: 50px;
+  padding: 10px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.18s ease;
 }
 
-.paypal-card-field {
+.square-card-frame {
+  min-height: 64px;
+  position: relative;
+}
+
+.hosted-card-field {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: block;
+  height: 64px;
+  min-height: 64px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+}
+
+.square-card-frame.is-loading .hosted-card-field,
+.square-card-frame.is-error .hosted-card-field {
+  opacity: 0;
+}
+
+.square-card-frame.is-ready .hosted-card-field {
+  opacity: 1;
+}
+
+.square-card-skeleton {
   align-items: center;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
-  display: flex;
-  height: 62px;
-  min-height: 62px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 42px minmax(92px, 1fr) minmax(58px, 0.34fr) minmax(46px, 0.24fr);
+  inset: 0;
+  min-height: 64px;
+  opacity: 1;
   overflow: hidden;
-  padding: 0;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 12px 16px;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+  visibility: visible;
+  z-index: 2;
 }
 
-.paypal-card-field:hover,
+.square-card-frame.is-ready .square-card-skeleton {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.square-card-frame.is-error .square-card-skeleton {
+  background: #fff7f5;
+  border-color: #f4c7bd;
+}
+
+.square-card-skeleton-chip,
+.square-card-skeleton-line,
+.square-card-skeleton-short {
+  background: linear-gradient(90deg, #e7eef4 0%, #f5f8fb 48%, #e7eef4 100%);
+  background-size: 220% 100%;
+  border-radius: 7px;
+  display: block;
+}
+
+.square-card-skeleton-chip {
+  height: 30px;
+  position: relative;
+  width: 38px;
+}
+
+.square-card-skeleton-chip::before,
+.square-card-skeleton-chip::after {
+  background: rgba(95, 108, 118, 0.45);
+  border-radius: 999px;
+  content: "";
+  height: 2px;
+  left: 8px;
+  position: absolute;
+  right: 8px;
+}
+
+.square-card-skeleton-chip::before {
+  top: 11px;
+}
+
+.square-card-skeleton-chip::after {
+  top: 18px;
+}
+
+.square-card-skeleton-line,
+.square-card-skeleton-short {
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+  height: 18px;
+}
+
+.square-card-skeleton-short {
+  max-width: 74px;
+}
+
+.square-card-skeleton-short.cvv {
+  max-width: 52px;
+}
+
+.hosted-card-field:hover,
 .checkout-input:hover {
   border-color: #a9bfce;
 }
 
-.paypal-card-field:focus-within,
+.hosted-card-field:focus-within,
 .checkout-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.12);
   outline: none;
 }
 
-.paypal-card-field iframe {
+.hosted-card-field > *,
+.hosted-card-field iframe {
   display: block;
-  height: 58px !important;
-  margin-left: -8px;
-  margin-top: 4px;
-  min-height: 58px !important;
-  width: calc(100% + 16px) !important;
+  border: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  min-height: 62px !important;
+  min-width: 100% !important;
+  width: 100% !important;
+}
+
+.card-field-status {
+  color: var(--muted);
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-top: 6px;
+  min-height: 18px;
 }
 
 .checkout-input {
@@ -626,6 +728,10 @@ footer .small {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.customer-field-grid {
+  grid-template-columns: 1fr;
 }
 
 .billing-three-grid {
@@ -652,6 +758,24 @@ footer .small {
   background: var(--line);
   content: "";
   height: 1px;
+}
+
+.subscription-consent {
+  align-items: flex-start;
+  background: #f7fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #425666;
+  display: flex;
+  font-size: 0.95rem;
+  gap: 10px;
+  line-height: 1.45;
+  padding: 12px;
+}
+
+.subscription-consent input {
+  flex: 0 0 auto;
+  margin-top: 3px;
 }
 
 .advanced-pay-button {
@@ -1020,14 +1144,42 @@ footer .small {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .square-card-skeleton {
+    gap: 8px;
+    grid-template-columns: 36px minmax(74px, 1fr) 54px 42px;
+    padding: 10px 12px;
+  }
+
+  .square-card-skeleton-chip {
+    height: 28px;
+    width: 34px;
+  }
+
   .payment-error-card,
   .payment-success-card {
     display: grid;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .square-card-skeleton-line,
+  .square-card-skeleton-short {
+    animation: none;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+
+  100% {
+    background-position: -120% 0;
   }
 }
