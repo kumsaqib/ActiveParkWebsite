@@ -2,13 +2,13 @@
 @model PrivacyModel
 @{
     ViewData["Title"] = "Privacy Policy";
-    ViewData["Description"] = "Read the ActivePark privacy policy for parking operations, support messages, payment handling, reports, data sharing, security, and retention.";
+    ViewData["Description"] = "Read the ActivePark privacy policy for parking operations, Gmail read-only access, support messages, payment handling, reports, data sharing, security, and retention.";
 }
 
 <section class="page-hero">
     <div class="container">
         <h1 class="fw-bold">Privacy Policy</h1>
-        <p class="text-muted mb-0">How ActivePark handles parking, support, payment, and operational data.</p>
+        <p class="text-muted mb-0">How ActivePark handles parking, Gmail, support, payment, and operational data.</p>
     </div>
 </section>
 
@@ -16,31 +16,43 @@
     <div class="container">
         <div class="policy-panel bg-white p-4 p-md-5">
             <h2>1. Information We Collect</h2>
-            <p>ActivePark may collect operational data required to run parking workflows. This can include ticket details, vehicle information, valet status, shuttle and pick-up requests, key hook references, lot configuration, cash desk entries, package selections, support messages, and user contact details.</p>
+            <p>ActivePark may collect operational data required to run parking workflows. This can include ticket details, customer contact details, vehicle information, valet status, shuttle and pick-up requests, key hook references, lot configuration, cash desk entries, package selections, support messages, and user account details.</p>
 
-            <h2>2. How Information Is Used</h2>
-            <p>We use information to manage parking tickets, coordinate valet and shuttle operations, maintain lot records, generate reports, process support requests, and improve software reliability. Data is used only for business and operational purposes related to the ActivePark system.</p>
+            <h2>2. Google and Gmail Data</h2>
+            <p>When an authorized parking operator connects a business Gmail account, ActivePark requests Gmail read-only access using the <code>https://www.googleapis.com/auth/gmail.readonly</code> scope. This access is used to read booking, reservation update, and cancellation emails so ActivePark can import reservation details into the tenant dashboard.</p>
+            <p>The imported details may include customer name, customer email, phone number, order ID, vendor name, booking dates and times, parking lot information, vehicle details, reservation status, cancellation details, and related email metadata such as sender, subject, and message date.</p>
+            <p>ActivePark does not use Gmail access to send emails, delete emails, modify mailbox content, mark emails, create labels, change settings, or access Gmail for advertising purposes.</p>
 
-            <h2>3. Payment Information</h2>
-            <p>Software package subscriptions are processed through Square Web Payments and Square Subscriptions. Payment fields are hosted by Square, and ActivePark does not receive or store full card numbers, CVV codes, or card authentication data. Square stores payment methods only after the customer authorizes recurring monthly billing.</p>
+            <h2>3. How Information Is Used</h2>
+            <p>We use information to manage parking tickets, import reservation emails, coordinate valet and shuttle operations, maintain lot records, generate reports, process support requests, troubleshoot ingestion issues, and improve software reliability. Data is used only for business and operational purposes related to the ActivePark system.</p>
 
-            <h2>4. Reports and Analytics</h2>
-            <p>Revenue, billing, cash desk, ticket, valet, and lot reports are created from system records. These reports may include operational and financial summaries needed by parking lot owners or managers.</p>
+            <h2>4. Storage and Retention</h2>
+            <p>Parsed reservation data from Gmail may be stored in ActivePark ticket and reporting records for the parking operator's operational, accounting, support, dispute handling, and business continuity needs. Email message metadata and raw email content may be stored temporarily when needed for ingestion, retry processing, troubleshooting, or audit purposes.</p>
+            <p>Retention periods can depend on the parking operator's internal policy and applicable business or legal requirements. Operators may request deletion or disconnection of a Gmail account by contacting ActivePark support.</p>
 
             <h2>5. Data Sharing</h2>
-            <p>We do not sell operational data. Information may be shared with service providers when necessary to host the website, process payments, send support emails, troubleshoot software issues, or comply with legal requirements.</p>
+            <p>We do not sell operational data or Google user data. Gmail data is not shared with advertisers. Information may be shared only with service providers when necessary to host the application, maintain databases, send support communications, troubleshoot software issues, secure the service, or comply with legal requirements.</p>
 
-            <h2>6. Security</h2>
-            <p>ActivePark uses application controls, configuration-based credentials, hosted payment fields, and standard web security practices to reduce risk. Operators should also protect user accounts, limit staff permissions, and keep configuration secrets private.</p>
+            <h2>6. Google API Limited Use</h2>
+            <p>ActivePark's use and transfer of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements. Google user data is used only to provide and improve user-facing ActivePark email ingestion and reservation management features.</p>
 
-            <h2>7. Data Retention</h2>
-            <p>Operational records may be retained for reporting, accounting, dispute handling, customer support, and business continuity. Retention periods can depend on the parking operator's internal policy and applicable requirements.</p>
+            <h2>7. Payment Information</h2>
+            <p>Software package subscriptions are processed through Square Web Payments and Square Subscriptions. Payment fields are hosted by Square, and ActivePark does not receive or store full card numbers, CVV codes, or card authentication data. Square stores payment methods only after the customer authorizes recurring monthly billing.</p>
 
-            <h2>8. Support Requests and Authentication</h2>
+            <h2>8. Reports and Analytics</h2>
+            <p>Revenue, billing, cash desk, ticket, valet, Gmail ingestion, and lot reports are created from system records. These reports may include operational and financial summaries needed by parking lot owners or managers.</p>
+
+            <h2>9. Security</h2>
+            <p>ActivePark uses application controls, account permissions, configuration-based credentials, hosted payment fields, and standard web security practices to reduce risk. Operators should also protect user accounts, limit staff permissions, and keep configuration secrets private.</p>
+
+            <h2>10. Account Access and Revocation</h2>
+            <p>Only authorized tenant users should connect a Gmail account to ActivePark. A connected Gmail account can be disconnected from ActivePark, and access can also be revoked from the user's Google Account permissions page.</p>
+
+            <h2>11. Support Requests and Authentication</h2>
             <p>When a support form is submitted, the name, email address, and message are used to respond to the request and investigate the issue. Support messages should not include passwords, card numbers, or unnecessary sensitive information.</p>
 
-            <h2>9. Contact</h2>
-            <p>For privacy questions, data requests, or app verification inquiries, <a href="#" data-support-mail>contact ActivePark support</a>.</p>
+            <h2>12. Contact</h2>
+            <p>For privacy questions, data requests, Gmail connection removal, or app verification inquiries, <a href="#" data-support-mail>contact ActivePark support</a>.</p>
         </div>
     </div>
 </section>
